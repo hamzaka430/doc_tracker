@@ -47,6 +47,19 @@ class ChatMessage extends Model
     public function setReplyToTextAttribute($v): void { $this->attributes['reply_to_text'] = ($v === null || $v === '') ? $v : Crypt::encryptString($v); }
     public function getReplyToTextAttribute($v) { if (!$v) return $v; try { return Crypt::decryptString($v); } catch (DecryptException) { return $v; } }
 
+    /** Delete messages (with their attachments) older than 24 hours. Returns count. */
+    public static function pruneOlderThan24Hours(): int
+    {
+        $cutoff = now()->subHours(24);
+        $ids = static::where('created_at', '<', $cutoff)->pluck('id');
+        if ($ids->isEmpty()) return 0;
+        // Replies to pruned messages lose their quoted snapshot too.
+        static::whereIn('reply_to_id', $ids)->update([
+            'reply_to_id' => null, 'reply_to_text' => null, 'reply_to_sender' => null,
+        ]);
+        return static::whereIn('id', $ids)->delete();
+    }
+
     protected $appends = [
         'formatted_time',
         'date_label',

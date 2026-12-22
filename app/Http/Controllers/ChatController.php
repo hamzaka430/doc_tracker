@@ -22,6 +22,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Cache;
 
 class ChatController extends Controller
 {
@@ -52,6 +53,19 @@ class ChatController extends Controller
         return $request->ajax() && $request->header('X-Requested-With') === 'XMLHttpRequest';
     }
 
+    /** Opportunistic 24h auto-delete, throttled to once per 5 minutes per dyno. */
+    private function maybePruneOldMessages(): void
+    {
+        try {
+            if (Cache::store('file')->add('worknotes_auto_delete_prune', 1, 300)
+                && ChatSetting::autoDeleteEnabled()) {
+                ChatMessage::pruneOlderThan24Hours();
+            }
+        } catch (\Throwable) {
+            // Cleanup must never break fetching messages.
+        }
+    }
+
     public function index(Request $request): View
     {
         // Whenever a user visits or reloads /chat, always reset the unlocked session
@@ -66,7 +80,8 @@ class ChatController extends Controller
 
         $state = $isConfigured ? 'locked' : 'setup_pin';
 
-        return view('chat.index', compact('state', 'isConfigured', 'isUnlocked', 'name1', 'name2'));
+        $autoDelete24h = ChatSetting::autoDeleteEnabled();
+        return view('chat.index', compact('state', 'isConfigured', 'isUnlocked', 'name1', 'name2', 'autoDelete24h'));
     }
 
     /**
@@ -170,6 +185,7 @@ class ChatController extends Controller
         if (!$this->chatUnlocked()) {
             return response()->json(['error' => 'Unauthorized. Chat is locked.'], 403);
         }
+        $this->maybePruneOldMessages();
 
         $afterId = $request->query('after_id');
         $currentUser = trim($request->query('current_user', ''));
@@ -192,7 +208,7 @@ class ChatController extends Controller
         // Pre-rename defaults (User 1/User 2) map to persona slots A/B.
         $legacyDefaultKey = 'presence_' . md5($isPersona1 ? 'user 1' : 'user 2');
         $legacyDefaultOtherKey = 'presence_' . md5($isPersona1 ? 'user 2' : 'user 1');
-        $settings = ChatSetting::whereIn('key', [$presenceKey, $otherKey, $legacyKey, $legacyOtherKey, $legacyDefaultKey, $legacyDefaultOtherKey, 'chat_theme'])
+        $settings = ChatSetting::whereIn('key', [$presenceKey, $otherKey, $legacyKey, $legacyOtherKey, $legacyDefaultKey, $legacyDefaultOtherKey, 'chat_theme', 'auto_delete_24h'])
             ->get()
             ->keyBy('key');
 
@@ -324,6 +340,7 @@ class ChatController extends Controller
             'other_presence' => $otherPresence,
             'pinned_message' => $pinnedMessage,
             'theme' => $theme,
+            'auto_delete_24h' => !($settings->get('auto_delete_24h')) || $settings->get('auto_delete_24h')->value !== '0',
         ]);
     }
 
@@ -516,6 +533,15 @@ class ChatController extends Controller
     {
         if (!$this->chatUnlocked()) {
             return response()->json(['error' => 'Unauthorized.'], 403);
+        }
+
+        if ($request->has('auto_delete_24h')) {
+            $enabled = filter_var($request->auto_delete_24h, FILTER_VALIDATE_BOOLEAN);
+            ChatSetting::setAutoDelete($enabled);
+            if ($enabled) {
+                Cache::store('file')->forget('worknotes_auto_delete_prune');
+                ChatMessage::pruneOlderThan24Hours();
+            }
         }
 
         if ($request->has('theme')) {

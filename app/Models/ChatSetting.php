@@ -54,6 +54,18 @@ class ChatSetting extends Model
         return Hash::check($pin, $setting->value);
     }
 
+    /** Auto-delete messages older than 24 hours (default ON). */
+    public static function autoDeleteEnabled(): bool
+    {
+        $setting = static::where('key', 'auto_delete_24h')->first();
+        return !$setting || $setting->value !== '0';
+    }
+
+    public static function setAutoDelete(bool $enabled): void
+    {
+        static::updateOrCreate(['key' => 'auto_delete_24h'], ['value' => $enabled ? '1' : '0']);
+    }
+
     /**
      * Get the two participant names (default: User 1 and User 2).
      */

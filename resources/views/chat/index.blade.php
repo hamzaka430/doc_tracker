@@ -550,6 +550,16 @@
                             <input class="form-check-input" type="checkbox" id="toggleReadReceipts" checked onchange="toggleReadReceiptsSetting(this.checked)">
                         </div>
                     </div>
+
+                    <div class="d-flex align-items-center justify-content-between p-2.5 rounded mt-2 bg-dark border border-secondary border-opacity-25">
+                        <div>
+                            <div class="fw-semibold text-white small">Auto-Delete (24 Hours)</div>
+                            <div class="text-white-50" style="font-size: 0.72rem;">Messages and attachments older than 24 hours are deleted automatically</div>
+                        </div>
+                        <div class="form-check form-switch m-0">
+                            <input class="form-check-input" type="checkbox" id="toggleAutoDelete" {{ ($autoDelete24h ?? true) ? 'checked' : '' }} onchange="toggleAutoDeleteSetting(this.checked)">
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Section 3: Participant Nicknames -->
@@ -3075,6 +3085,19 @@ html, body {
         syncThemeToServer(themeName);
         document.querySelectorAll('#themePickerGrid .theme-card').forEach(c => c.classList.remove('active'));
         if (btn) btn.classList.add('active');
+    }
+
+    function toggleAutoDeleteSetting(enabled) {
+        fetch('{{ route("chat.preferences") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({ auto_delete_24h: enabled })
+        }).then(() => { if (enabled) fetchMessages(true); })
+          .catch(e => console.error('Auto-delete sync error:', e));
     }
 
     function syncThemeToServer(themeName) {
