@@ -294,7 +294,7 @@
                 <div class="chat-skeleton" style="width:65%"></div>
                 <div class="chat-skeleton ms-auto" style="width:40%"></div>
                 <p class="text-muted small mt-2 text-center d-flex align-items-center justify-content-center gap-2">Loading entries
-                    <span class="loading-dots" role="status" style="width:28px"><span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span><span class="visually-hidden">Loading</span></span>
+                    <span class="loading-dots" role="status" style="width:48px"><span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span><span class="visually-hidden">Loading</span></span>
                 </p>
             </div>
             <style>.chat-skeleton{height:42px;border-radius:16px;margin:10px 0;background:linear-gradient(90deg,#23262f 25%,#2e323d 50%,#23262f 75%);background-size:200% 100%;animation:chatSkel 1.2s infinite}@keyframes chatSkel{to{background-position:-200% 0}}</style>
@@ -407,7 +407,7 @@
             <!-- Typing Indicator (Support) -->
             <div id="typingIndicator" class="typing-indicator d-none mb-1">
                 <span class="typing-bubble">
-                    <span class="loading-dots" role="status" style="width:32px"><span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span><span class="visually-hidden">Loading</span></span>
+                    <span class="loading-dots" role="status" style="width:44px"><span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span><span class="visually-hidden">Loading</span></span>
                 </span>
                 <span class="text-muted small ms-1" style="font-size: 0.72rem;">typing</span>
             </div>
@@ -1446,7 +1446,7 @@ html, body {
     align-items: center;
     justify-content: center;
     gap: 12%;
-    color: #94a3b8;
+    color: #3b82f6;
     --duration: 1.4s;
     --delay: 0.2s;
 }
@@ -1919,7 +1919,7 @@ html, body {
     font-size: 0.75rem;
     border: none;
     background: #212329;
-    color: #94a3b8;
+    color: #3b82f6;
     padding: 3px 8px;
     border-radius: 6px;
     white-space: nowrap;

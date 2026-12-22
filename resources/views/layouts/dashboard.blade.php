@@ -35,7 +35,7 @@
 body{background:#f5f7fb;margin:0;font-family:'Public Sans',system-ui,sans-serif}
 #page-loader{position:fixed;inset:0;background:#f5f7fb;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;transition:opacity .25s}
 #page-loader.done{opacity:0;pointer-events:none}
-#page-loader .pl-spin{width:42px;height:42px;border-radius:50%;border:4px solid #dbe2ef;border-top-color:#1572e8;animation:plspin .8s linear infinite}
+.loading-dots{display:inline-flex;align-items:center;justify-content:center;gap:12%;color:#1572e8;--duration:1.4s;--delay:.2s}.loading-dot{aspect-ratio:1;flex-grow:1;border-radius:9999px;background:currentColor;animation:loadingDotsBlink var(--duration) infinite both}.loading-dot:nth-child(2){animation-delay:calc(var(--delay)*1)}.loading-dot:nth-child(3){animation-delay:calc(var(--delay)*2)}@keyframes loadingDotsBlink{0%,100%{opacity:.2}20%{opacity:1}}
 #page-loader .pl-txt{color:#5a6b84;font-size:14px}
 @keyframes plspin{to{transform:rotate(360deg)}}
 .main-header{z-index:1040 !important}
@@ -44,7 +44,7 @@ body{background:#f5f7fb;margin:0;font-family:'Public Sans',system-ui,sans-serif}
 .sidebar-wrapper{padding-bottom:24px}
 </style></head>
 <body>
-<div id="page-loader" aria-label="Loading"><div class="pl-spin"></div><div class="pl-txt">Loading…</div></div>
+<div id="page-loader" aria-label="Loading"><span class="loading-dots" role="status" style="width:72px"><span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span></span><div class="pl-txt">Loading…</div></div>
 <noscript><style>#page-loader{display:none}</style></noscript>
 <script>(function(){var hide=function(){var l=document.getElementById('page-loader');if(l){l.classList.add('done');setTimeout(function(){l.remove()},300)}};window.addEventListener('load',hide);setTimeout(hide,4000);})();</script>
     <div class="wrapper">
