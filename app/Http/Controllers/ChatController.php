@@ -189,7 +189,10 @@ class ChatController extends Controller
         $legacyKey = 'presence_' . md5(strtolower($currentUser));
         $legacyOtherKey = 'presence_' . md5(strtolower($otherUser));
 
-        $settings = ChatSetting::whereIn('key', [$presenceKey, $otherKey, $legacyKey, $legacyOtherKey, 'chat_theme'])
+        // Pre-rename defaults (User 1/User 2) map to persona slots A/B.
+        $legacyDefaultKey = 'presence_' . md5($isPersona1 ? 'user 1' : 'user 2');
+        $legacyDefaultOtherKey = 'presence_' . md5($isPersona1 ? 'user 2' : 'user 1');
+        $settings = ChatSetting::whereIn('key', [$presenceKey, $otherKey, $legacyKey, $legacyOtherKey, $legacyDefaultKey, $legacyDefaultOtherKey, 'chat_theme'])
             ->get()
             ->keyBy('key');
 
@@ -274,7 +277,7 @@ class ChatController extends Controller
             'status_text' => $otherUser . ' · Last seen —',
         ];
 
-        $otherRecord = $settings->get($otherKey) ?? $settings->get($legacyOtherKey);
+        $otherRecord = $settings->get($otherKey) ?? $settings->get($legacyOtherKey) ?? $settings->get($legacyDefaultOtherKey);
         $pData = ($otherRecord && !empty($otherRecord->value)) ? json_decode($otherRecord->value, true) : null;
         if (empty($pData['last_seen'])) {
             // Fallback: other persona's last message time is their last activity.
