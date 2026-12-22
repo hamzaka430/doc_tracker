@@ -311,14 +311,14 @@
             <style>.chat-skeleton{height:42px;border-radius:16px;margin:10px 0;background:linear-gradient(90deg,#23262f 25%,#2e323d 50%,#23262f 75%);background-size:200% 100%;animation:chatSkel 1.2s infinite}@keyframes chatSkel{to{background-position:-200% 0}}</style>
 
             <!-- Empty State -->
-            <div id="emptyChat" class="text-center py-5 d-none my-auto d-flex flex-column align-items-center justify-content-center">
+            <div id="emptyChat" class="text-center py-5 d-none my-auto flex-column align-items-center justify-content-center">
                 <div class="empty-chat-icon-wrap mb-3">
                     <div class="empty-chat-circle">
                         <i class="fas fa-comments text-primary"></i>
                     </div>
                 </div>
-                <h6 class="fw-bold text-white mb-1" style="font-size: 1.05rem;">No messages yet</h6>
-                <p class="text-muted small mb-0" style="max-width: 260px; font-size: 0.82rem; line-height: 1.45;">
+                <h6 class="fw-bold mb-1" style="font-size: 1.05rem;">No messages yet</h6>
+                <p class="small mb-0" style="opacity:.75;max-width: 260px; font-size: 0.82rem; line-height: 1.45;">
                     Start this internal support session by typing your first message below.
                 </p>
             </div>
@@ -3554,7 +3554,7 @@ html, body {
                 lastRenderedSender = null;
                 lastRenderedRowEl = null;
                 const emptyChat = document.getElementById('emptyChat');
-                if (emptyChat) emptyChat.classList.remove('d-none');
+                if (emptyChat) emptyChat.classList.remove('d-none'); emptyChat.classList.add('d-flex');
             } else {
                 // Remove any date dividers that have no following message rows
                 stream.querySelectorAll('.date-divider').forEach(divider => {
@@ -4016,8 +4016,9 @@ html, body {
     // ===================================================
     // FETCH MESSAGES & REAL-TIME PRESENCE POLLING
     // ===================================================
+    let pendingInitialFetch = false;
     function fetchMessages(isInitial = false) {
-        if (isPolling) return;
+        if (isPolling) { if (isInitial) pendingInitialFetch = true; return; }
         isPolling = true;
 
         const params = new URLSearchParams();
@@ -4029,7 +4030,9 @@ html, body {
 
         const url = '{{ route("chat.messages") }}?' + params.toString();
 
+        const _ctl = new AbortController(); const _to = setTimeout(() => _ctl.abort(), 20000);
         fetch(url, {
+            signal: _ctl.signal,
             headers: {
                 'Accept': 'application/json',
                 'X-Requested-With': 'XMLHttpRequest'
@@ -4043,7 +4046,9 @@ html, body {
             return res.json();
         })
         .then(data => {
+            clearTimeout(_to);
             isPolling = false;
+            if (pendingInitialFetch) { pendingInitialFetch = false; setTimeout(() => fetchMessages(true), 50); }
             if (!data) return;
 
             // 1. Sync other user's presence & typing
@@ -4097,15 +4102,15 @@ html, body {
             const loadingChat = document.getElementById('loadingChat');
             if (loadingChat) loadingChat.classList.add('d-none');
 
-            if (isInitial && (!data.messages || data.messages.length === 0)) {
+            if (isInitial && (!data.messages || data.messages.length === 0) && !document.querySelector('#messagesStream .message-row')) {
                 const emptyChat = document.getElementById('emptyChat');
-                if (emptyChat) emptyChat.classList.remove('d-none');
+                if (emptyChat) { emptyChat.classList.remove('d-none'); emptyChat.classList.add('d-flex'); }
                 return;
             }
 
             if (data.messages && data.messages.length > 0) {
                 const emptyChat = document.getElementById('emptyChat');
-                if (emptyChat) emptyChat.classList.add('d-none');
+                if (emptyChat) emptyChat.classList.add('d-none'); emptyChat.classList.remove('d-flex');
                 let hasNewFromOther = false;
 
                 // On initial load, detect the first unread/unseen message from the other participant
@@ -4175,9 +4180,12 @@ html, body {
             }
         })
         .catch(err => {
+            clearTimeout(_to);
             isPolling = false;
             console.error('Polling error:', err);
-            const lc=document.getElementById('loadingChat'); if(lc) lc.classList.add('d-none');
+            const lc=document.getElementById('loadingChat');
+            if(lc && !document.querySelector('#messagesStream .message-row')){ lc.classList.remove('d-none'); lc.innerHTML='<p class="small text-center py-3">Messages load nahi ho sakay. <button type="button" class="btn btn-sm btn-primary ms-1" onclick="location.reload()">Retry</button></p>'; }
+            if (pendingInitialFetch) { pendingInitialFetch = false; setTimeout(() => fetchMessages(true), 1000); }
         });
     }
 
@@ -4693,7 +4701,7 @@ html, body {
                 if (data.message.id > lastMessageId) {
                     lastMessageId = data.message.id;
                     const emptyChat = document.getElementById('emptyChat');
-                    if (emptyChat) emptyChat.classList.add('d-none');
+                    if (emptyChat) emptyChat.classList.add('d-none'); emptyChat.classList.remove('d-flex');
                     renderMessage(data.message);
                     scrollToBottom(true);
                 }
@@ -4748,7 +4756,7 @@ html, body {
                 lastRenderedSender = null;
                 lastRenderedRowEl = null;
                 const emptyChat = document.getElementById('emptyChat');
-                if (emptyChat) emptyChat.classList.remove('d-none');
+                if (emptyChat) emptyChat.classList.remove('d-none'); emptyChat.classList.add('d-flex');
                 lastMessageId = 0;
                 hidePinnedBanner();
             }
