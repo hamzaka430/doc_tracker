@@ -189,8 +189,6 @@ document.addEventListener('DOMContentLoaded', function () {
         const accounted = (r || 0) + (e || 0);
         let html = '';
         if (diff !== null) html += '<span class="badge bg-secondary me-1">Opt - Pkg = ' + diff + '</span>';
-        html += '<span class="badge bg-secondary me-1">Rejection + Error = ' + accounted + '</span>';
-        if (b !== null && o !== null) html += '<span class="badge bg-secondary me-1">Batch - Opt = ' + (b - o) + '</span>';
         if (diff !== null) {
             html += (diff === accounted)
                 ? '<span class="badge bg-success">Balanced ✓</span>'
