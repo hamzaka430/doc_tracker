@@ -3199,6 +3199,7 @@ html, body {
 
     function updateActivePersona(persona) {
         activePersona = persona;
+        setTimeout(() => fetchMessages(), 50);
         localStorage.setItem('chat_active_persona', persona);
         
         // Re-render conversation stream so sent messages are on the RIGHT and received on the LEFT
@@ -4060,14 +4061,14 @@ html, body {
                 const op = data.other_presence;
                 if (op.is_typing) {
                     if (statusEl) {
-                        statusEl.textContent = 'typing...';
+                        statusEl.textContent = op.status_text || 'typing...';
                         statusEl.className = 'text-info fw-semibold';
                     }
                     if (typingBubble) typingBubble.classList.remove('d-none');
                     if (pulseEl) pulseEl.classList.remove('d-none');
                 } else if (op.is_online) {
                     if (statusEl) {
-                        statusEl.textContent = 'Active now';
+                        statusEl.textContent = op.status_text || 'Active now';
                         statusEl.className = 'text-emerald-400 fw-semibold';
                     }
                     if (typingBubble) typingBubble.classList.add('d-none');

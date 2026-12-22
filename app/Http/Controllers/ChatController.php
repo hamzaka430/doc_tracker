@@ -168,15 +168,19 @@ class ChatController extends Controller
         $activeStatus = filter_var($request->query('active_status', true), FILTER_VALIDATE_BOOLEAN);
         $readReceipts = filter_var($request->query('read_receipts', true), FILTER_VALIDATE_BOOLEAN);
 
-        // Identify other participant
+        // Identify personas: A (name1) and B (name2) are separate users.
+        // Presence is keyed by stable persona slot, not nickname, so renaming
+        // a participant never loses their last-seen history.
         $names = ChatSetting::getParticipantNames();
-        $otherUser = (strtolower($currentUser) === strtolower($names['name1'])) ? $names['name2'] : $names['name1'];
+        $isPersona1 = strtolower($currentUser) === strtolower($names['name1']);
+        $otherUser = $isPersona1 ? $names['name2'] : $names['name1'];
+        $presenceKey = $isPersona1 ? 'presence_persona_1' : 'presence_persona_2';
+        $otherKey = $isPersona1 ? 'presence_persona_2' : 'presence_persona_1';
+        // Legacy nickname-keyed records, read once as fallback/migration source.
+        $legacyKey = 'presence_' . md5(strtolower($currentUser));
+        $legacyOtherKey = 'presence_' . md5(strtolower($otherUser));
 
-        $presenceKey = 'presence_' . md5(strtolower($currentUser));
-        $otherKey = 'presence_' . md5(strtolower($otherUser));
-
-        // Fetch settings and presences in ONE single batch query
-        $settings = ChatSetting::whereIn('key', [$presenceKey, $otherKey, 'chat_theme'])
+        $settings = ChatSetting::whereIn('key', [$presenceKey, $otherKey, $legacyKey, $legacyOtherKey, 'chat_theme'])
             ->get()
             ->keyBy('key');
 
@@ -184,7 +188,7 @@ class ChatController extends Controller
         if (!empty($currentUser)) {
             $nowTs = now()->timestamp;
             $shouldUpdate = false;
-            $currRecord = $settings->get($presenceKey);
+            $currRecord = $settings->get($presenceKey) ?? $settings->get($legacyKey);
 
             if (!$currRecord) {
                 $shouldUpdate = true;
@@ -252,38 +256,36 @@ class ChatController extends Controller
                 ->get();
         }
 
-        // Calculate other presence
+        // Other persona's presence: online now, or their last active time.
         $otherPresence = [
+            'other_name' => $otherUser,
             'is_online' => false,
             'is_typing' => false,
-            'status_text' => 'Offline',
+            'last_seen_at' => null,
+            'status_text' => $otherUser . ' · Offline',
         ];
 
-        $otherRecord = $settings->get($otherKey);
-        if (!$otherRecord) {
-            $otherRecord = ChatSetting::where('key', 'like', 'presence_%')
-                ->where('key', '!=', $presenceKey)
-                ->latest('updated_at')
-                ->first();
-        }
-
+        $otherRecord = $settings->get($otherKey) ?? $settings->get($legacyOtherKey);
         if ($otherRecord && !empty($otherRecord->value)) {
             $pData = json_decode($otherRecord->value, true);
-            if ($pData && !empty($pData['active_status'])) {
-                $lastSeen = (int)($pData['last_seen'] ?? 0);
+            $lastSeen = (int)($pData['last_seen'] ?? 0);
+            if ($lastSeen > 0) {
                 $diffSeconds = now()->timestamp - $lastSeen;
-                if ($diffSeconds <= 20) {
+                $seenAt = Carbon::createFromTimestamp($lastSeen);
+                $otherPresence['last_seen_at'] = $seenAt->toIso8601String();
+                if ($diffSeconds <= 20 && !empty($pData['active_status'])) {
                     $otherPresence['is_online'] = true;
                     $otherPresence['is_typing'] = !empty($pData['is_typing']) && ($diffSeconds <= 8);
-                    $otherPresence['status_text'] = $otherPresence['is_typing'] ? 'typing...' : 'Active now';
-                } elseif ($diffSeconds < 86400) {
-                    $otherPresence['is_online'] = false;
-                    $otherPresence['is_typing'] = false;
-                    $otherPresence['status_text'] = 'Last seen ' . Carbon::createFromTimestamp($lastSeen)->diffForHumans();
+                    $otherPresence['status_text'] = $otherPresence['is_typing']
+                        ? $otherUser . ' is typing...'
+                        : $otherUser . ' · Active now';
                 } else {
-                    $otherPresence['is_online'] = false;
-                    $otherPresence['is_typing'] = false;
-                    $otherPresence['status_text'] = 'Offline';
+                    // Always show when they were last active, however long ago.
+                    $when = $seenAt->isToday() ? 'today at ' . $seenAt->format('g:i A')
+                        : ($seenAt->isYesterday() ? 'yesterday at ' . $seenAt->format('g:i A')
+                        : $seenAt->format('j M Y, g:i A'));
+                    $otherPresence['status_text'] = $otherUser . ' · Last seen ' . $when
+                        . ' (' . $seenAt->diffForHumans() . ')';
                 }
             }
         }
