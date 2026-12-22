@@ -1,10 +1,10 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Chat Support - Doc Tracker')
+@section('title', 'Work Notes - Doc Tracker')
 
 @section('content')
 <div class="page-header mb-3">
-    <h3 class="fw-bold mb-2">Chat Support</h3>
+    <h3 class="fw-bold mb-2">Work Notes</h3>
     <ul class="breadcrumbs mb-0">
         <li class="nav-home">
             <a href="{{ route('products.index') }}">
@@ -21,7 +21,7 @@
             <i class="icon-arrow-right"></i>
         </li>
         <li class="nav-item">
-            <a href="#">Chat Support</a>
+            <a href="#">Work Notes</a>
         </li>
     </ul>
 </div>
@@ -39,7 +39,7 @@
 
         <!-- Typography -->
         <h3 class="pin-title">Security PIN Setup</h3>
-        <p class="pin-subtitle">Create a 4-digit security PIN to initialize this support session</p>
+        <p class="pin-subtitle">Create a 4-digit security PIN to initialize the Work Notes</p>
 
         <!-- Alert message container -->
         <div id="pinAlert" class="alert alert-danger pin-alert d-none"></div>
@@ -91,7 +91,7 @@
 
         <!-- Typography -->
         <h3 class="pin-title">Security Verification</h3>
-        <p class="pin-subtitle">Enter your 4-digit PIN code to access the support log</p>
+        <p class="pin-subtitle">Enter your 4-digit PIN code to access the Work Notes</p>
 
         <!-- Alert message container -->
         <div id="pinAlert" class="alert alert-danger pin-alert d-none"></div>
@@ -132,7 +132,7 @@
 </div>
 
 <!-- ========================================== -->
-<!-- SUPPORT LOG / INTERNAL MESSENGER ROOM      -->
+<!-- WORK NOTES      -->
 <!-- ========================================== -->
 <div id="chatPageWrapper" class="chat-page-wrapper {{ $isUnlocked ? '' : 'd-none' }}" style="{{ $isUnlocked ? '' : 'display: none !important;' }}">
     <div class="card shadow-sm border chat-main-card" id="chatMainCard">
@@ -144,8 +144,8 @@
                 <div class="d-flex align-items-center gap-2 min-w-0 flex-1">
                     <div class="text-truncate min-w-0">
                         <h4 class="card-title text-white mb-0 fs-6 fw-bold text-truncate" style="letter-spacing: -0.2px;">
-                            <span class="d-none d-sm-inline">Chat Support</span>
-                            <span class="d-sm-none">Chat Support</span>
+                            <span class="d-none d-sm-inline">Work Notes</span>
+                            <span class="d-sm-none">Work Notes</span>
                         </h4>
                         <div class="text-white-50 d-flex align-items-center gap-1.5 text-truncate" style="font-size: 0.7rem;">
                             <span class="online-pulse-wrap flex-shrink-0" id="presencePulse" aria-hidden="true">
@@ -198,7 +198,7 @@
                             <li>
                                 <a class="dropdown-item d-flex align-items-center px-3" href="javascript:void(0)" onclick="confirmClearChat(); closeMobileHeaderMenu();" style="height: 44px; font-size: 0.9rem;">
                                     <i class="fas fa-trash-alt me-2.5 text-danger" style="width: 20px; text-align: center;"></i>
-                                    <span>Clear Chat Log</span>
+                                    <span>Clear Work Notes</span>
                                 </a>
                             </li>
                             <!-- Settings Modal Trigger -->
@@ -232,7 +232,7 @@
                     <!-- Desktop Extra Buttons (Visible on tablet & desktop >= 768px, Hidden on Mobile) -->
                     <div class="d-none d-md-flex align-items-center gap-1.5">
                         <!-- Chat Settings & Customization -->
-                        <button type="button" class="btn btn-telegram-header" data-bs-toggle="modal" data-bs-target="#chatSettingsModal" title="Settings, Themes & Nicknames" aria-label="Chat Settings">
+                        <button type="button" class="btn btn-telegram-header" data-bs-toggle="modal" data-bs-target="#chatSettingsModal" title="Settings, Themes & Nicknames" aria-label="Work Notes Settings">
                             <i class="fas fa-sliders-h"></i> <span class="d-none d-lg-inline ms-1">Settings</span>
                         </button>
 
@@ -287,7 +287,7 @@
                 <div class="chat-skeleton ms-auto" style="width:45%"></div>
                 <div class="chat-skeleton" style="width:65%"></div>
                 <div class="chat-skeleton ms-auto" style="width:40%"></div>
-                <p class="text-muted small mt-2 text-center">Loading messages...</p>
+                <p class="text-muted small mt-2 text-center">Loading entries...</p>
             </div>
             <style>.chat-skeleton{height:42px;border-radius:16px;margin:10px 0;background:linear-gradient(90deg,#23262f 25%,#2e323d 50%,#23262f 75%);background-size:200% 100%;animation:chatSkel 1.2s infinite}@keyframes chatSkel{to{background-position:-200% 0}}</style>
 
@@ -298,9 +298,9 @@
                         <i class="fas fa-comments text-primary"></i>
                     </div>
                 </div>
-                <h6 class="fw-bold mb-1" style="font-size: 1.05rem;">No messages yet</h6>
+                <h6 class="fw-bold mb-1" style="font-size: 1.05rem;">No entries yet</h6>
                 <p class="small mb-0" style="opacity:.75;max-width: 260px; font-size: 0.82rem; line-height: 1.45;">
-                    Start this internal support session by typing your first message below.
+                    No entries yet. Add the first entry below.
                 </p>
             </div>
 
@@ -454,7 +454,7 @@
         <div class="modal-content border-0 shadow-lg text-white" style="border-radius: 18px; background: #16181f; border: 1px solid #2a2e39 !important;">
             <div class="modal-header py-3 px-4" style="border-bottom: 1px solid #2a2e39;">
                 <h5 class="modal-title fw-bold text-white d-flex align-items-center gap-2" id="chatSettingsModalLabel" style="font-size: 1.05rem;">
-                    <i class="fas fa-sliders-h text-primary"></i> Chat Settings & Themes
+                    <i class="fas fa-sliders-h text-primary"></i> Work Notes Settings & Themes
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -502,7 +502,7 @@
                 <!-- Section: Chat Options (moved from top bar) -->
                 <div class="mb-4">
                     <label class="form-label fw-bold text-white small text-uppercase tracking-wider mb-2">
-                        <i class="fas fa-cog me-1.5 text-info"></i> Chat Options
+                        <i class="fas fa-cog me-1.5 text-info"></i> Log Options
                     </label>
                     <div class="d-grid gap-2">
                         <button type="button" class="btn btn-dark border border-secondary border-opacity-25 text-start text-white" onclick="toggleChatTheme()">
@@ -515,7 +515,7 @@
                             <i class="fas fa-volume-up me-2" id="soundIcon"></i><span id="settingsSoundText">Notification Sound: On</span>
                         </button>
                         <button type="button" class="btn btn-dark border border-danger border-opacity-50 text-start text-danger" onclick="confirmClearChat()">
-                            <i class="fas fa-trash-alt me-2"></i>Clear Chat Log
+                            <i class="fas fa-trash-alt me-2"></i>Clear Work Notes
                         </button>
                     </div>
                 </div>
@@ -4165,7 +4165,7 @@ html, body {
                                 const unreadDivider = document.createElement('div');
                                 unreadDivider.id = 'unreadMessagesDivider';
                                 unreadDivider.className = 'unread-messages-divider';
-                                unreadDivider.innerHTML = `<span><i class="fas fa-arrow-down me-1"></i> New Messages</span>`;
+                                unreadDivider.innerHTML = `<span><i class="fas fa-arrow-down me-1"></i> New Entries</span>`;
                                 stream.appendChild(unreadDivider);
                             }
                         }
@@ -4764,7 +4764,7 @@ html, body {
     }
 
     function confirmClearChat() {
-        if (!confirm('Are you sure you want to clear the entire communication log?')) {
+        if (!confirm('Are you sure you want to clear all work notes?')) {
             return;
         }
 

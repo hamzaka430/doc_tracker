@@ -178,7 +178,7 @@ body{background:#f5f7fb;margin:0;font-family:system-ui,sans-serif}
                         <li class="nav-item {{ request()->routeIs('chat.*') ? 'active' : '' }}">
                             <a href="{{ route('chat.index') }}">
                                 <i class="fas fa-comments"></i>
-                                <p>Chat Support</p>
+                                <p>Work Notes</p>
                                 <span id="chatSidebarUnreadBadge" class="sidebar-unread-pill d-none" style="min-width: 20px; height: 20px; padding: 0 6px; border-radius: 9999px; background-color: #3b82f6; color: #ffffff; font-size: 11px; font-weight: 600; display: none; align-items: center; justify-content: center; line-height: 1; margin-left: auto;"></span>
                             </a>
                         </li>
