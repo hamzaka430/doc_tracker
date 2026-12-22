@@ -71,6 +71,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/chat/verify-pin', [ChatController::class, 'verifyPin'])->middleware('throttle:10,15')->name('chat.verifyPin');
     Route::post('/chat/lock', [ChatController::class, 'lock'])->name('chat.lock');
     Route::post('/chat/messages', [ChatController::class, 'sendMessage'])->name('chat.send');
+    Route::get('/chat/attachment/{id}', [ChatController::class, 'downloadAttachment'])->name('chat.attachment');
     Route::post('/chat/react', [ChatController::class, 'reactMessage'])->name('chat.react');
     Route::post('/chat/edit', [ChatController::class, 'editMessage'])->name('chat.edit');
     Route::delete('/chat/delete/{id}', [ChatController::class, 'deleteMessage'])->name('chat.delete');

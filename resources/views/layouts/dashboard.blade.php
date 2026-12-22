@@ -41,7 +41,15 @@
     <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/custom.css') }}?v={{ file_exists(public_path('Dashboard/assets/css/custom.css')) ? filemtime(public_path('Dashboard/assets/css/custom.css')) : '1.1' }}" />
     
     @stack('styles')
-<style>.topbar-user .dropdown-menu{z-index:2000 !important;position:absolute}</style></head>
+<style>
+/* Critical CSS: avoid unstyled flash + profile dropdown above chat card */
+body{background:#f5f7fb;margin:0;font-family:system-ui,sans-serif}
+.main-header{position:relative;z-index:1030}
+.main-panel{position:relative;z-index:1}
+.topbar-user{position:relative}
+.topbar-user .dropdown-menu{z-index:3000 !important;position:absolute}
+.sidebar-wrapper{padding-bottom:24px}
+</style></head>
 <body>
     <div class="wrapper">
         <div class="sidebar-overlay-backdrop"></div>

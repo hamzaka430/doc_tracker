@@ -21,7 +21,7 @@ class ChatMessage extends Model
     protected $fillable = [
         'sender_name',
         'message',
-        'attachment_path',
+        'attachment_path','attachment_name','attachment_mime','attachment_data',
         'is_read',
         'reactions',
         'reply_to_id',
@@ -32,6 +32,7 @@ class ChatMessage extends Model
         'is_pinned',
     ];
 
+    protected $hidden = ['attachment_data'];
     protected $casts = [
         'is_read' => 'boolean',
         'is_edited' => 'boolean',

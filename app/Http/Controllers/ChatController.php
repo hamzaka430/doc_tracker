@@ -21,6 +21,7 @@ use Illuminate\Http\RedirectResponse;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Crypt;
 
 class ChatController extends Controller
 {
@@ -34,7 +35,7 @@ class ChatController extends Controller
     /** Auto-lock after 10 minutes of inactivity; returns true if unlocked. */
     private function chatUnlocked(): bool
     {
-        if (!$this->chatUnlocked()) return false;
+        if (!session('chat_unlocked')) return false;
         $last = (int) session('chat_last_activity', 0);
         if ($last && now()->timestamp - $last > 600) {
             session()->forget(['chat_unlocked','chat_last_activity']);
@@ -317,22 +318,34 @@ class ChatController extends Controller
         }
 
         $request->validate([
-            'message' => ['required', 'string', 'max:5000'],
+            'message' => ['nullable', 'string', 'max:5000', 'required_without:attachment'],
+            'attachment' => ['nullable','file','max:2048','mimes:jpg,jpeg,png,gif,webp,pdf,txt,doc,docx,xls,xlsx,zip'],
             'sender_name' => ['required', 'string', 'max:50'],
             'reply_to_id' => ['nullable', 'integer'],
             'reply_to_text' => ['nullable', 'string', 'max:500'],
             'reply_to_sender' => ['nullable', 'string', 'max:50'],
         ]);
 
-        $message = ChatMessage::create([
+        $att = [];
+        if ($request->hasFile('attachment')) {
+            $file = $request->file('attachment');
+            $att = [
+                'attachment_path' => 'db',
+                'attachment_name' => $file->getClientOriginalName(),
+                'attachment_mime' => $file->getMimeType(),
+                // Encrypted at rest in chat DB (Heroku FS is ephemeral)
+                'attachment_data' => Crypt::encryptString(base64_encode(file_get_contents($file->getRealPath()))),
+            ];
+        }
+        $message = ChatMessage::create(array_merge([
             'sender_name' => trim($request->sender_name),
-            'message' => trim($request->message),
+            'message' => trim((string)$request->message),
             'reply_to_id' => $request->reply_to_id,
             'reply_to_text' => $request->reply_to_text ? trim($request->reply_to_text) : null,
             'reply_to_sender' => $request->reply_to_sender ? trim($request->reply_to_sender) : null,
             'is_read' => false,
             'reactions' => [],
-        ]);
+        ], $att));
 
         return response()->json([
             'status' => 'success',
@@ -538,6 +551,20 @@ class ChatController extends Controller
         return response()->json([
             'status' => 'success',
             'message' => 'Chat conversation cleared successfully.',
+        ]);
+    }
+
+    /** PIN-gated attachment download/preview. */
+    public function downloadAttachment($id)
+    {
+        if (!$this->chatUnlocked()) abort(403);
+        $msg = ChatMessage::findOrFail($id);
+        if (!$msg->attachment_data) abort(404);
+        $raw = base64_decode(Crypt::decryptString($msg->attachment_data));
+        return response($raw, 200, [
+            'Content-Type' => $msg->attachment_mime ?: 'application/octet-stream',
+            'Content-Disposition' => 'inline; filename="' . str_replace('"','', $msg->attachment_name ?: 'file') . '"',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 

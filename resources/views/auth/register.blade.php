@@ -100,7 +100,7 @@
                 </div>
 
                 <div class="auth-illustration-desktop w-11/12 lg:w-5/6 xl:w-[85%] mx-auto">
-                    <img src="{{ asset('login_signup_illustration.webp') }}" class="w-full h-auto max-h-[500px] object-contain drop-shadow-sm" alt="Doc Tracker Illustration" width="710" height="500" />
+                    <img fetchpriority="high" decoding="async" src="{{ asset('login_signup_illustration.webp') }}" class="w-full h-auto max-h-[500px] object-contain drop-shadow-sm" alt="Doc Tracker Illustration" width="710" height="500" />
                 </div>
             </div>
         </div>

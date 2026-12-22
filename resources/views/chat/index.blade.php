@@ -273,6 +273,8 @@
                 <i class="fas fa-search text-white-50 small"></i>
                 <input type="text" id="searchInput" class="form-control form-control-sm border-0 bg-transparent text-white" placeholder="Search in conversation..." oninput="handleSearch(this.value)" autocomplete="off">
                 <span id="searchResultsBadge" class="badge bg-secondary text-white small d-none">0 matches</span>
+                <button type="button" class="btn btn-sm text-white-50 p-0" onclick="jumpSearch(-1)" title="Previous match" aria-label="Previous match"><i class="fas fa-chevron-up"></i></button>
+                <button type="button" class="btn btn-sm text-white-50 p-0" onclick="jumpSearch(1)" title="Next match" aria-label="Next match"><i class="fas fa-chevron-down"></i></button>
                 <button type="button" class="btn btn-sm text-white-50 p-0" onclick="closeSearch()" title="Close search" aria-label="Close search">
                     <i class="fas fa-times"></i>
                 </button>
@@ -299,12 +301,14 @@
         <div class="card-body p-2 p-sm-3 chat-messages-container flex-grow-1" id="chatContainer">
             
             <!-- Loading State -->
-            <div id="loadingChat" class="text-center py-5">
-                <div class="spinner-border text-primary" role="status">
-                    <span class="visually-hidden">Loading logs...</span>
-                </div>
-                <p class="text-muted small mt-2">Syncing communication log...</p>
+            <div id="loadingChat" class="py-3" aria-label="Loading messages">
+                <div class="chat-skeleton" style="width:55%"></div>
+                <div class="chat-skeleton ms-auto" style="width:45%"></div>
+                <div class="chat-skeleton" style="width:65%"></div>
+                <div class="chat-skeleton ms-auto" style="width:40%"></div>
+                <p class="text-muted small mt-2 text-center">Loading messages...</p>
             </div>
+            <style>.chat-skeleton{height:42px;border-radius:16px;margin:10px 0;background:linear-gradient(90deg,#23262f 25%,#2e323d 50%,#23262f 75%);background-size:200% 100%;animation:chatSkel 1.2s infinite}@keyframes chatSkel{to{background-position:-200% 0}}</style>
 
             <!-- Empty State -->
             <div id="emptyChat" class="text-center py-5 d-none my-auto d-flex flex-column align-items-center justify-content-center">
@@ -419,6 +423,10 @@
             <!-- Input Row: [Emoji Icon] [Telegram Input Box] [Circular Send Button] -->
             <div class="chat-input-bar-wrap" onmouseenter="handleInputHover(true)" onmouseleave="handleInputHover(false)">
                 <div class="chat-input-inner">
+                    <input type="file" id="attachmentInput" class="d-none" accept="image/*,.pdf,.txt,.doc,.docx,.xls,.xlsx,.zip" onchange="onAttachmentSelected(this)">
+                    <button type="button" class="btn btn-emoji-trigger" onclick="document.getElementById('attachmentInput').click()" title="Attach file (max 2 MB)" aria-label="Attach file">
+                        <i class="fas fa-paperclip"></i>
+                    </button>
                     <!-- Emoji Button -->
                     <button type="button" class="btn btn-emoji-trigger" onclick="toggleEmojiPicker()" title="Browse emojis" aria-label="Browse emojis">
                         <i class="far fa-smile"></i>
@@ -1870,13 +1878,14 @@ html, body {
     color: #ffffff;
     font-weight: 600;
 }
+@media (hover:none){.bubble-quick-actions{opacity:.85 !important}}
 .emoji-grid {
     flex: 1 1 0;
     min-height: 0;
     overflow-y: auto !important;
     overflow-x: hidden;
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
     gap: 4px;
     background: #16181d;
     overscroll-behavior: contain;
@@ -3430,8 +3439,10 @@ html, body {
             }
         });
 
+        searchMatches = Array.from(document.querySelectorAll('#messagesStream .message-row.search-match'));
+        searchIdx = searchMatches.length ? 0 : -1;
         if (badge) {
-            badge.textContent = `${matchCount} match${matchCount === 1 ? '' : 'es'}`;
+            badge.textContent = matchCount ? `1 / ${matchCount}` : '0 matches';
             badge.classList.remove('d-none');
         }
 
@@ -4478,7 +4489,10 @@ html, body {
                     <div class="message-bubble position-relative">
                         ${senderNameHtml}
                         ${replyQuoteHtml}
-                        <div class="message-text" style="font-size: 0.93rem; line-height: 1.45; word-break: break-word;">
+                        ${msg.attachment_name ? (String(msg.attachment_mime||'').startsWith('image/')
+                            ? `<a href="/chat/attachment/${msg.id}" target="_blank" rel="noopener"><img src="/chat/attachment/${msg.id}" alt="${escapeHtml(msg.attachment_name)}" style="max-width:260px;width:100%;border-radius:12px;display:block;margin-bottom:6px"></a>`
+                            : `<a href="/chat/attachment/${msg.id}" target="_blank" rel="noopener" class="d-flex align-items-center gap-2 text-decoration-none mb-1" style="color:inherit"><i class="fas fa-file-alt fa-lg"></i><span style="word-break:break-all">${escapeHtml(msg.attachment_name)}</span></a>`) : ''}
+                        <div class="message-text" style="font-size: 0.95rem; line-height: 1.45; word-break: break-word;">
                             ${formattedText}
                         </div>
                         <div class="bubble-meta">
@@ -4593,13 +4607,19 @@ html, body {
     // ===================================================
     let isSending = false;
 
+    function onAttachmentSelected(el){ if(el.files.length){ const b=document.getElementById('btnMainSend'); if(b){b.disabled=false;b.classList.remove('btn-send-disabled');} el.title=el.files[0].name; } }
+    let searchMatches=[], searchIdx=-1;
+    function jumpSearch(dir){ if(!searchMatches.length) return; searchIdx=(searchIdx+dir+searchMatches.length)%searchMatches.length; searchMatches[searchIdx].scrollIntoView({behavior:'smooth',block:'center'}); const badge=document.getElementById('searchResultsBadge'); if(badge) badge.textContent=(searchIdx+1)+' / '+searchMatches.length; }
     function sendMessage(senderName) {
         if (isSending) return;
 
         const input = document.getElementById('messageInput');
         const text = input.value.trim();
+        const fileInput = document.getElementById('attachmentInput');
+        const attachFile = (!editingMessageId && fileInput && fileInput.files.length) ? fileInput.files[0] : null;
+        if (attachFile && attachFile.size > 2*1024*1024) { alert('File max 2 MB ho sakti hai.'); return; }
 
-        if (!text) {
+        if (!text && !attachFile) {
             input.focus();
             return;
         }
@@ -4655,20 +4675,16 @@ html, body {
         cancelReply();
         input.focus();
 
+        const fd = new FormData();
+        fd.append('message', text);
+        fd.append('sender_name', senderName);
+        if (currentReply) { fd.append('reply_to_id', currentReply.id); fd.append('reply_to_text', currentReply.text||''); fd.append('reply_to_sender', currentReply.sender||''); }
+        if (attachFile) fd.append('attachment', attachFile);
+        if (fileInput) fileInput.value = '';
         fetch('{{ route("chat.send") }}', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                'Accept': 'application/json'
-            },
-            body: JSON.stringify({
-                message: text,
-                sender_name: senderName,
-                reply_to_id: currentReply ? currentReply.id : null,
-                reply_to_text: currentReply ? currentReply.text : null,
-                reply_to_sender: currentReply ? currentReply.sender : null
-            })
+            headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
+            body: fd
         })
         .then(res => res.json())
         .then(data => {
