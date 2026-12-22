@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
 
 class AppServiceProvider extends ServiceProvider
@@ -24,6 +25,10 @@ class AppServiceProvider extends ServiceProvider
         if (config('app.env') === 'production') {
             URL::forceScheme('https');
         }
+
+        // Remember-me cookie: 30 days (Laravel default is ~5 years, too long
+        // for a work computer). Session itself stays 120 minutes.
+        Auth::guard('web')->setRememberDuration(60 * 24 * 30);
 
         // Ensure PHP's default timezone matches the app timezone so
         // Carbon and native PHP date/time functions use Pakistan time.
