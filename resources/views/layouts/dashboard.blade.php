@@ -14,42 +14,39 @@
     
     <link rel="icon" href="{{ asset('Dashboard/assets/img/favicon.svg') }}" type="image/svg+xml" />
 
-    <!-- Fonts and icons -->
-    <script src="{{ asset('Dashboard/assets/js/plugin/webfont/webfont.min.js') }}"></script>
-    <script>
-        WebFont.load({
-            google: { families: ["Public Sans:300,400,500,600,700"] },
-            custom: {
-                families: [
-                    "Font Awesome 5 Solid",
-                    "Font Awesome 5 Regular",
-                    "Font Awesome 5 Brands",
-                    "simple-line-icons",
-                ],
-                urls: ["{{ asset('Dashboard/assets/css/fonts.min.css') }}"],
-            },
-            active: function () {
-                sessionStorage.fonts = true;
-            },
-        });
-    </script>
+    <!-- Fonts and icons: direct stylesheet so icons render on first paint -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" as="style" href="{{ asset('Dashboard/assets/css/bootstrap.min.css') }}?v={{ @filemtime(public_path('Dashboard/assets/css/bootstrap.min.css')) }}">
+    <link rel="preload" as="style" href="{{ asset('Dashboard/assets/css/kaiadmin.min.css') }}?v={{ @filemtime(public_path('Dashboard/assets/css/kaiadmin.min.css')) }}">
+    <link rel="preload" as="style" href="{{ asset('Dashboard/assets/css/fonts.min.css') }}?v={{ @filemtime(public_path('Dashboard/assets/css/fonts.min.css')) }}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/fonts.min.css') }}?v={{ @filemtime(public_path('Dashboard/assets/css/fonts.min.css')) }}" />
 
-    <!-- CSS Files -->
-    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/bootstrap.min.css') }}" />
-    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/plugins.min.css') }}" />
-    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/kaiadmin.min.css') }}" />
-    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/custom.css') }}?v={{ file_exists(public_path('Dashboard/assets/css/custom.css')) ? filemtime(public_path('Dashboard/assets/css/custom.css')) : '1.1' }}" />
+    <!-- CSS Files (versioned for long cache) -->
+    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/bootstrap.min.css') }}?v={{ @filemtime(public_path('Dashboard/assets/css/bootstrap.min.css')) }}" />
+    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/plugins.min.css') }}?v={{ @filemtime(public_path('Dashboard/assets/css/plugins.min.css')) }}" />
+    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/kaiadmin.min.css') }}?v={{ @filemtime(public_path('Dashboard/assets/css/kaiadmin.min.css')) }}" />
+    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/custom.css') }}?v={{ @filemtime(public_path('Dashboard/assets/css/custom.css')) }}" />
     
     @stack('styles')
 <style>
 /* Critical CSS: avoid unstyled flash + profile dropdown above chat card */
-body{background:#f5f7fb;margin:0;font-family:system-ui,sans-serif}
+body{background:#f5f7fb;margin:0;font-family:'Public Sans',system-ui,sans-serif}
+#page-loader{position:fixed;inset:0;background:#f5f7fb;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;transition:opacity .25s}
+#page-loader.done{opacity:0;pointer-events:none}
+#page-loader .pl-spin{width:42px;height:42px;border-radius:50%;border:4px solid #dbe2ef;border-top-color:#1572e8;animation:plspin .8s linear infinite}
+#page-loader .pl-txt{color:#5a6b84;font-size:14px}
+@keyframes plspin{to{transform:rotate(360deg)}}
 .main-header{z-index:1040 !important}
 .topbar-user{position:relative}
 .topbar-user .dropdown-menu{z-index:3000 !important;position:absolute}
 .sidebar-wrapper{padding-bottom:24px}
 </style></head>
 <body>
+<div id="page-loader" aria-label="Loading"><div class="pl-spin"></div><div class="pl-txt">Loading…</div></div>
+<noscript><style>#page-loader{display:none}</style></noscript>
+<script>(function(){var hide=function(){var l=document.getElementById('page-loader');if(l){l.classList.add('done');setTimeout(function(){l.remove()},300)}};window.addEventListener('load',hide);setTimeout(hide,4000);})();</script>
     <div class="wrapper">
         <div class="sidebar-overlay-backdrop"></div>
         <script>
