@@ -172,7 +172,7 @@ document.addEventListener('DOMContentLoaded', function () {
     addBtn.addEventListener('click', function () {
         const first  = container.querySelector('.vials-row');
         const newRow = first.cloneNode(true);
-        newRow.querySelectorAll('input').forEach(i => i.value = '');
+        newRow.querySelectorAll('input').forEach(i => { i.value=''; delete i.dataset.manual; }); delete newRow.dataset.calcBound;
         addRemoveButton(newRow);
         container.appendChild(newRow);
         newRow.querySelector('input').focus();
@@ -184,6 +184,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const newRow = last.cloneNode(true);
 
         // Copy values from last row but clear batch_no
+        delete newRow.dataset.calcBound;
         const oldInputs = last.querySelectorAll('input');
         const newInputs = newRow.querySelectorAll('input');
         oldInputs.forEach((inp, idx) => {
@@ -196,6 +197,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         addRemoveButton(newRow);
         container.appendChild(newRow);
+        bindVialsCalc();
         newRow.querySelector('input[name="batch_no[]"]').focus();
     });
 
@@ -451,12 +453,66 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+
+    // AUTO CALCULATION: Error = Opt Qty - Pkg Qty - Rejection
+    // Error auto-fills while user has not typed it manually; manual edit stops auto-fill for that row.
+    function vialsNum(v) { const n = parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return isNaN(n) ? null : n; }
+    function vialsCalcRow(row) {
+        const get = n => row.querySelector('input[name="' + n + '"], input[name="' + n + '[]"]');
+        const batch = get('batch_size'), opt = get('optical_qty'), pkg = get('pkg_qty'),
+              rej = get('rejection'), err = get('error');
+        if (!opt || !pkg || !err) return;
+        const o = vialsNum(opt.value), p = vialsNum(pkg.value),
+              r = rej ? vialsNum(rej.value) : null, b = batch ? vialsNum(batch.value) : null;
+        if (o !== null && p !== null && err.dataset.manual !== '1') {
+            err.value = Math.max(0, Math.round(o - p - (r || 0)));
+            err.classList.add('bg-info-subtle');
+            err.title = 'Auto: Opt Qty - Pkg Qty - Rejection';
+        }
+        let summary = row.querySelector('.vials-calc-summary');
+        if (!summary) {
+            summary = document.createElement('div');
+            summary.className = 'vials-calc-summary small mt-2';
+            row.appendChild(summary);
+        }
+        if (o === null && p === null) { summary.innerHTML = ''; return; }
+        const e = vialsNum(err.value);
+        const diff = (o !== null && p !== null) ? o - p : null;
+        const accounted = (r || 0) + (e || 0);
+        let html = '';
+        if (diff !== null) html += '<span class="badge bg-secondary me-1">Opt - Pkg = ' + diff + '</span>';
+        html += '<span class="badge bg-secondary me-1">Rejection + Error = ' + accounted + '</span>';
+        if (b !== null && o !== null) html += '<span class="badge bg-secondary me-1">Batch - Opt = ' + (b - o) + '</span>';
+        if (diff !== null) {
+            html += (diff === accounted)
+                ? '<span class="badge bg-success">Balanced ✓</span>'
+                : '<span class="badge bg-warning text-dark">Difference: ' + (diff - accounted) + ' unaccounted</span>';
+        }
+        summary.innerHTML = html;
+    }
+    function bindVialsCalc(scope) {
+        (scope || document).querySelectorAll('.vials-row').forEach(row => {
+            if (row.dataset.calcBound) { vialsCalcRow(row); return; }
+            row.dataset.calcBound = '1';
+            const errInit = row.querySelector('input[name="error"], input[name="error[]"]');
+            if (errInit && errInit.value !== '') errInit.dataset.manual = '1';
+            row.querySelectorAll('input').forEach(inp => {
+                inp.addEventListener('input', () => {
+                    if (inp.name.startsWith('error')) inp.dataset.manual = inp.value === '' ? '' : '1';
+                    vialsCalcRow(row);
+                });
+            });
+            vialsCalcRow(row);
+        });
+    }
+
     bindAllAutocompletes();
+    bindVialsCalc();
 
     // Re-bind when a new row is added
     const originalAddBtnClick = addBtn.onclick;
     addBtn.addEventListener('click', function() {
-        setTimeout(bindAllAutocompletes, 100);
+        setTimeout(function(){ bindAllAutocompletes(); bindVialsCalc(); }, 100);
     });
 });
 </script>

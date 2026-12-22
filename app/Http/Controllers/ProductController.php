@@ -614,7 +614,8 @@ class ProductController extends Controller
 
         $products = $query->orderBy('deleted_at', 'desc')->paginate(25);
         
-        return view('products.trash', compact('products'));
+        $trashCount = Product::onlyTrashed()->whereIn('user_id', auth()->user()->getVisibleUserIds())->count();
+        return view('products.trash', compact('products', 'trashCount'));
     }
 
     public function restore($id)
@@ -627,5 +628,21 @@ class ProductController extends Controller
         $product->restore();
 
         return back()->with('success', 'Document restored successfully from Recycle Bin.');
+    }
+
+    public function clearTrash()
+    {
+        $trashed = Product::onlyTrashed()
+            ->whereIn('user_id', auth()->user()->getVisibleUserIds())
+            ->get()
+            ->filter(fn ($product) => auth()->user()->canModifyData($product->user_id));
+
+        $count = $trashed->count();
+        $trashed->each(fn ($product) => $product->forceDelete());
+
+        return redirect()->route('products.trash')
+            ->with('success', $count > 0
+                ? "Recycle Bin cleared. {$count} document(s) permanently deleted."
+                : 'Recycle Bin is already empty.');
     }
 }

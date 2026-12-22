@@ -26,6 +26,15 @@
             <div class="card-header">
                 <div class="d-flex align-items-center">
                     <h4 class="card-title">Deleted Documents</h4>
+                    @if(($trashCount ?? 0) > 0)
+                        <form action="{{ route('products.trash.clear') }}" method="POST" class="ms-auto"
+                              onsubmit="return confirm('Recycle Bin clear kar dein? {{ $trashCount }} document(s) hamesha ke liye delete ho jayenge aur wapas nahi aayenge.');">
+                            @csrf
+                            <button type="submit" class="btn btn-danger btn-sm">
+                                <i class="fa fa-trash me-1"></i>Clear Recycle Bin ({{ $trashCount }})
+                            </button>
+                        </form>
+                    @endif
                 </div>
             </div>
             <div class="card-body">

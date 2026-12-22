@@ -34,6 +34,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/products/export', [ProductController::class, 'exportCsv'])->name('products.export');
     Route::get('/products/daily/pdf', [ProductController::class, 'exportDailyPdf'])->name('products.daily.pdf');
     Route::get('/products/trash', [ProductController::class, 'trash'])->name('products.trash');
+    Route::post('/products/trash/clear', [ProductController::class, 'clearTrash'])->name('products.trash.clear');
     Route::post('/products/{product}/restore', [ProductController::class, 'restore'])->name('products.restore')->withTrashed();
     Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');
     Route::get('/products/{product}/edit', [ProductController::class, 'edit'])->name('products.edit');
