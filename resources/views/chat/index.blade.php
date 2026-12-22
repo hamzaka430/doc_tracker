@@ -293,7 +293,9 @@
                 <div class="chat-skeleton ms-auto" style="width:45%"></div>
                 <div class="chat-skeleton" style="width:65%"></div>
                 <div class="chat-skeleton ms-auto" style="width:40%"></div>
-                <p class="text-muted small mt-2 text-center">Loading entries...</p>
+                <p class="text-muted small mt-2 text-center d-flex align-items-center justify-content-center gap-2">Loading entries
+                    <span class="loading-dots" role="status" style="width:28px"><span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span><span class="visually-hidden">Loading</span></span>
+                </p>
             </div>
             <style>.chat-skeleton{height:42px;border-radius:16px;margin:10px 0;background:linear-gradient(90deg,#23262f 25%,#2e323d 50%,#23262f 75%);background-size:200% 100%;animation:chatSkel 1.2s infinite}@keyframes chatSkel{to{background-position:-200% 0}}</style>
 
@@ -405,11 +407,9 @@
             <!-- Typing Indicator (Support) -->
             <div id="typingIndicator" class="typing-indicator d-none mb-1">
                 <span class="typing-bubble">
-                    <span class="typing-dot"></span>
-                    <span class="typing-dot"></span>
-                    <span class="typing-dot"></span>
+                    <span class="loading-dots" role="status" style="width:32px"><span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span><span class="visually-hidden">Loading</span></span>
                 </span>
-                <span class="text-muted small ms-1" style="font-size: 0.72rem;">typing...</span>
+                <span class="text-muted small ms-1" style="font-size: 0.72rem;">typing</span>
             </div>
 
             <!-- Input Row: [Emoji Icon] [Telegram Input Box] [Circular Send Button] -->
@@ -1440,18 +1440,31 @@ html, body {
     padding: 4px 8px;
     border-radius: 12px;
 }
-.typing-dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: #94a3b8;
-    animation: typingBounce 1.4s infinite ease-in-out both;
+/* Loading Dots (adapted from React Dots component) */
+.loading-dots {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12%;
+    color: #94a3b8;
+    --duration: 1.4s;
+    --delay: 0.2s;
 }
-.typing-dot:nth-child(1) { animation-delay: -0.32s; }
-.typing-dot:nth-child(2) { animation-delay: -0.16s; }
-@keyframes typingBounce {
-    0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
-    40% { transform: scale(1.1); opacity: 1; }
+.loading-dot {
+    aspect-ratio: 1;
+    flex-grow: 1;
+    border-radius: 9999px;
+    background: currentColor;
+    animation: loadingDotsBlink var(--duration) infinite both;
+}
+.loading-dot:nth-child(2) { animation-delay: calc(var(--delay) * 1); }
+.loading-dot:nth-child(3) { animation-delay: calc(var(--delay) * 2); }
+@keyframes loadingDotsBlink {
+    0%, 100% { opacity: 0.2; }
+    20% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .loading-dot { animation: none; opacity: 0.6; }
 }
 
 /* ========================================================= */
