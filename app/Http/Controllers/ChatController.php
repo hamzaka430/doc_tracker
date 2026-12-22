@@ -19,6 +19,8 @@ use Illuminate\View\View;
 
 use Illuminate\Http\RedirectResponse;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Hash;
 
 class ChatController extends Controller
 {
@@ -28,11 +30,26 @@ class ChatController extends Controller
     /**
      * Display the main chat view or PIN lock/setup screen.
      */
+
+    /** Auto-lock after 10 minutes of inactivity; returns true if unlocked. */
+    private function chatUnlocked(): bool
+    {
+        if (!$this->chatUnlocked()) return false;
+        $last = (int) session('chat_last_activity', 0);
+        if ($last && now()->timestamp - $last > 600) {
+            session()->forget(['chat_unlocked','chat_last_activity']);
+            return false;
+        }
+        session(['chat_last_activity' => now()->timestamp]);
+        return true;
+    }
+    private function markUnlocked(): void { session(['chat_unlocked'=>true,'chat_last_activity'=>now()->timestamp]); }
+
     public function index(Request $request): View
     {
         // Whenever a user visits or reloads /chat, always reset the unlocked session
         // so that the lock code is strictly required on every fresh load / refresh.
-        session()->forget('chat_unlocked');
+        session()->forget(['chat_unlocked','chat_last_activity']);
 
         $isConfigured = ChatSetting::isPinConfigured();
         $isUnlocked = false;
@@ -54,8 +71,15 @@ class ChatController extends Controller
             'pin' => ['required', 'digits:4', 'numeric'],
         ]);
 
+        if (ChatSetting::isPinConfigured() && !$this->chatUnlocked()) {
+            // Account-based recovery: logged-in user must confirm account password.
+            $request->validate(['account_password' => ['required','string']]);
+            if (!Hash::check($request->account_password, $request->user()->password)) {
+                return response()->json(['status'=>'error','message'=>'Account password incorrect.'], 422);
+            }
+        }
         ChatSetting::setPin($request->pin);
-        session(['chat_unlocked' => true]);
+        $this->markUnlocked();
 
         if ($request->wantsJson()) {
             return response()->json([
@@ -78,8 +102,14 @@ class ChatController extends Controller
             'pin' => ['required', 'digits:4', 'numeric'],
         ]);
 
+        $key = 'chat-pin:' . $request->user()->id . ':' . $request->ip();
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            $secs = RateLimiter::availableIn($key);
+            return response()->json(['status'=>'error','message'=>"Too many attempts. Try again in {$secs} seconds."], 429);
+        }
         if (ChatSetting::verifyPin($request->pin)) {
-            session(['chat_unlocked' => true]);
+            RateLimiter::clear($key);
+            $this->markUnlocked();
 
             if ($request->wantsJson()) {
                 return response()->json([
@@ -92,6 +122,7 @@ class ChatController extends Controller
             return redirect()->route('chat.index');
         }
 
+        RateLimiter::hit($key, 900);
         if ($request->wantsJson()) {
             return response()->json([
                 'status' => 'error',
@@ -107,7 +138,7 @@ class ChatController extends Controller
      */
     public function lock(Request $request): RedirectResponse|JsonResponse
     {
-        session()->forget('chat_unlocked');
+        session()->forget(['chat_unlocked','chat_last_activity']);
 
         if ($request->wantsJson()) {
             return response()->json([
@@ -126,7 +157,7 @@ class ChatController extends Controller
      */
     public function fetchMessages(Request $request): JsonResponse
     {
-        if (!session('chat_unlocked')) {
+        if (!$this->chatUnlocked()) {
             return response()->json(['error' => 'Unauthorized. Chat is locked.'], 403);
         }
 
@@ -281,7 +312,7 @@ class ChatController extends Controller
      */
     public function sendMessage(Request $request): JsonResponse
     {
-        if (!session('chat_unlocked')) {
+        if (!$this->chatUnlocked()) {
             return response()->json(['error' => 'Unauthorized. Chat is locked.'], 403);
         }
 
@@ -314,7 +345,7 @@ class ChatController extends Controller
      */
     public function reactMessage(Request $request): JsonResponse
     {
-        if (!session('chat_unlocked')) {
+        if (!$this->chatUnlocked()) {
             return response()->json(['error' => 'Unauthorized.'], 403);
         }
 
@@ -362,7 +393,7 @@ class ChatController extends Controller
      */
     public function editMessage(Request $request): JsonResponse
     {
-        if (!session('chat_unlocked')) {
+        if (!$this->chatUnlocked()) {
             return response()->json(['error' => 'Unauthorized.'], 403);
         }
 
@@ -394,7 +425,7 @@ class ChatController extends Controller
      */
     public function deleteMessage($request = null, $id = null): JsonResponse
     {
-        if (!session('chat_unlocked')) {
+        if (!$this->chatUnlocked()) {
             return response()->json(['error' => 'Unauthorized.'], 403);
         }
 
@@ -422,7 +453,7 @@ class ChatController extends Controller
      */
     public function togglePin(Request $request): JsonResponse
     {
-        if (!session('chat_unlocked')) {
+        if (!$this->chatUnlocked()) {
             return response()->json(['error' => 'Unauthorized.'], 403);
         }
 
@@ -448,7 +479,7 @@ class ChatController extends Controller
      */
     public function updatePreferences(Request $request): JsonResponse
     {
-        if (!session('chat_unlocked')) {
+        if (!$this->chatUnlocked()) {
             return response()->json(['error' => 'Unauthorized.'], 403);
         }
 
@@ -470,7 +501,7 @@ class ChatController extends Controller
      */
     public function updateNames(Request $request): JsonResponse|RedirectResponse
     {
-        if (!session('chat_unlocked')) {
+        if (!$this->chatUnlocked()) {
             return response()->json(['error' => 'Unauthorized. Chat is locked.'], 403);
         }
 
@@ -498,7 +529,7 @@ class ChatController extends Controller
      */
     public function clearChat(Request $request): JsonResponse
     {
-        if (!session('chat_unlocked')) {
+        if (!$this->chatUnlocked()) {
             return response()->json(['error' => 'Unauthorized. Chat is locked.'], 403);
         }
 
@@ -515,6 +546,9 @@ class ChatController extends Controller
      */
     public function unreadCount(Request $request): JsonResponse
     {
+        if (!$this->chatUnlocked()) {
+            return response()->json(['unread_count' => 0], 403);
+        }
         $currentUser = trim($request->query('user', ''));
 
         $query = ChatMessage::where('is_read', false)

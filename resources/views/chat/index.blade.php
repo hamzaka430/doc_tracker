@@ -1,10 +1,10 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Support Logs - Doc Tracker')
+@section('title', 'Chat Support - Doc Tracker')
 
 @section('content')
 <div class="page-header mb-3">
-    <h3 class="fw-bold mb-2">Support Logs</h3>
+    <h3 class="fw-bold mb-2">Chat Support</h3>
     <ul class="breadcrumbs mb-0">
         <li class="nav-home">
             <a href="{{ route('products.index') }}">
@@ -21,7 +21,7 @@
             <i class="icon-arrow-right"></i>
         </li>
         <li class="nav-item">
-            <a href="#">Support Logs</a>
+            <a href="#">Chat Support</a>
         </li>
     </ul>
 </div>
@@ -144,8 +144,8 @@
                 <div class="d-flex align-items-center gap-2 min-w-0 flex-1">
                     <div class="text-truncate min-w-0">
                         <h4 class="card-title text-white mb-0 fs-6 fw-bold text-truncate" style="letter-spacing: -0.2px;">
-                            <span class="d-none d-sm-inline">Support Communication Log</span>
-                            <span class="d-sm-none">Support Log</span>
+                            <span class="d-none d-sm-inline">Chat Support</span>
+                            <span class="d-sm-none">Chat Support</span>
                         </h4>
                         <div class="text-white-50 d-flex align-items-center gap-1.5 text-truncate" style="font-size: 0.7rem;">
                             <span class="online-pulse-wrap flex-shrink-0" id="presencePulse" aria-hidden="true">
@@ -431,7 +431,7 @@
                             name="message"
                             class="form-control message-textarea" 
                             rows="1" 
-                            placeholder="Write a message..."
+                            placeholder="Write a message... (Enter to send, Shift+Enter for new line)"
                             aria-label="Write a message"
                             onkeydown="handleInputKey(event)"
                             oninput="handleMessageInput(this)"
@@ -2781,6 +2781,13 @@ html, body {
 .chat-main-card.chat-theme-amethyst .message-row.sender-1-row .message-bubble {
     background: linear-gradient(135deg, #7c3aed, #9333ea) !important;
 }
+
+/* Hardening/UI fixes 2026-12-22 */
+.chat-main-card.chat-theme-white .message-bubble, .chat-main-card.chat-theme-white .message-bubble * { color:#0f172a !important; }
+.chat-main-card.chat-theme-white .sender-1-row .message-bubble, .chat-main-card.chat-theme-white .sender-1-row .message-bubble * { color:#fff !important; }
+.pin-dot{background:#fff !important;border:2px solid #94a3b8 !important}
+.pin-dot.filled{background:#3390ec !important;border-color:#3390ec !important}
+.chat-skeleton{padding:24px;color:#94a3b8;text-align:center}
 </style>
 
 <!-- JAVASCRIPT LOGIC -->

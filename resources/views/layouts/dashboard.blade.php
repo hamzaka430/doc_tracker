@@ -41,7 +41,7 @@
     <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/custom.css') }}?v={{ file_exists(public_path('Dashboard/assets/css/custom.css')) ? filemtime(public_path('Dashboard/assets/css/custom.css')) : '1.1' }}" />
     
     @stack('styles')
-</head>
+<style>.topbar-user .dropdown-menu{z-index:2000 !important;position:absolute}</style></head>
 <body>
     <div class="wrapper">
         <div class="sidebar-overlay-backdrop"></div>

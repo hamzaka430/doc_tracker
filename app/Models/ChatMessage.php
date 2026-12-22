@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Contracts\Encryption\DecryptException;
 
 class ChatMessage extends Model
 {
@@ -37,6 +39,12 @@ class ChatMessage extends Model
         'is_pinned' => 'boolean',
         'reactions' => 'array',
     ];
+
+    // Encrypt message + reply text at rest; legacy plaintext reads back unchanged.
+    public function setMessageAttribute($v): void { $this->attributes['message'] = ($v === null || $v === '') ? $v : Crypt::encryptString($v); }
+    public function getMessageAttribute($v) { if (!$v) return $v; try { return Crypt::decryptString($v); } catch (DecryptException) { return $v; } }
+    public function setReplyToTextAttribute($v): void { $this->attributes['reply_to_text'] = ($v === null || $v === '') ? $v : Crypt::encryptString($v); }
+    public function getReplyToTextAttribute($v) { if (!$v) return $v; try { return Crypt::decryptString($v); } catch (DecryptException) { return $v; } }
 
     protected $appends = [
         'formatted_time',

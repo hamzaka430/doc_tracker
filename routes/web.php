@@ -67,8 +67,8 @@ Route::middleware('auth')->group(function () {
 
     // Secret Chat Support routes
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
-    Route::post('/chat/setup-pin', [ChatController::class, 'setupPin'])->name('chat.setupPin');
-    Route::post('/chat/verify-pin', [ChatController::class, 'verifyPin'])->name('chat.verifyPin');
+    Route::post('/chat/setup-pin', [ChatController::class, 'setupPin'])->middleware('throttle:5,15')->name('chat.setupPin');
+    Route::post('/chat/verify-pin', [ChatController::class, 'verifyPin'])->middleware('throttle:10,15')->name('chat.verifyPin');
     Route::post('/chat/lock', [ChatController::class, 'lock'])->name('chat.lock');
     Route::post('/chat/messages', [ChatController::class, 'sendMessage'])->name('chat.send');
     Route::post('/chat/react', [ChatController::class, 'reactMessage'])->name('chat.react');
@@ -89,8 +89,10 @@ Route::middleware('auth')->group(function () {
 | 1 DB query per request (User::find from users table on JawsDB).
 | Security is handled inside the controller via session('chat_unlocked').
 */
-Route::get('/chat/messages', [ChatController::class, 'fetchMessages'])->name('chat.messages');
-Route::get('/chat/unread-count', [ChatController::class, 'unreadCount'])->name('chat.unreadCount');
+Route::middleware('auth')->group(function () {
+    Route::get('/chat/messages', [ChatController::class, 'fetchMessages'])->name('chat.messages');
+    Route::get('/chat/unread-count', [ChatController::class, 'unreadCount'])->name('chat.unreadCount');
+});
 
 /*
 |--------------------------------------------------------------------------
