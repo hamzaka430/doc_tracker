@@ -271,12 +271,17 @@ class ChatController extends Controller
             'is_online' => false,
             'is_typing' => false,
             'last_seen_at' => null,
-            'status_text' => $otherUser . ' · Offline',
+            'status_text' => $otherUser . ' · Last seen —',
         ];
 
         $otherRecord = $settings->get($otherKey) ?? $settings->get($legacyOtherKey);
-        if ($otherRecord && !empty($otherRecord->value)) {
-            $pData = json_decode($otherRecord->value, true);
+        $pData = ($otherRecord && !empty($otherRecord->value)) ? json_decode($otherRecord->value, true) : null;
+        if (empty($pData['last_seen'])) {
+            // Fallback: other persona's last message time is their last activity.
+            $lastMsgAt = ChatMessage::where('sender_name', $otherUser)->max('created_at');
+            if ($lastMsgAt) $pData = ['last_seen' => Carbon::parse($lastMsgAt)->timestamp, 'active_status' => false, 'is_typing' => false];
+        }
+        if (!empty($pData)) {
             $lastSeen = (int)($pData['last_seen'] ?? 0);
             if ($lastSeen > 0) {
                 $diffSeconds = now()->timestamp - $lastSeen;
@@ -330,7 +335,7 @@ class ChatController extends Controller
 
         $request->validate([
             'message' => ['nullable', 'string', 'max:5000', 'required_without:attachment'],
-            'attachment' => ['nullable','file','max:2048','mimes:jpg,jpeg,png,gif,webp,pdf,txt,doc,docx,xls,xlsx,zip'],
+            'attachment' => ['nullable','file','max:8192','mimes:jpg,jpeg,png,gif,webp,bmp,heic,heif,mp4,webm,mov,m4v,mp3,wav,ogg,m4a,pdf,txt,doc,docx,xls,xlsx,zip'],
             'sender_name' => ['required', 'string', 'max:50'],
             'reply_to_id' => ['nullable', 'integer'],
             'reply_to_text' => ['nullable', 'string', 'max:500'],
@@ -358,6 +363,9 @@ class ChatController extends Controller
             'reactions' => [],
         ], $att));
 
+        $names = ChatSetting::getParticipantNames();
+        $slot = strtolower(trim($request->sender_name)) === strtolower($names['name1']) ? 'presence_persona_1' : 'presence_persona_2';
+        ChatSetting::updateOrCreate(['key' => $slot], ['value' => json_encode(['user' => trim($request->sender_name), 'last_seen' => now()->timestamp, 'is_typing' => false, 'active_status' => true])]);
         return response()->json([
             'status' => 'success',
             'message' => $message,

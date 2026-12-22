@@ -152,7 +152,7 @@
                                 <span class="online-pulse-ring"></span>
                                 <span class="online-pulse-dot" id="presenceDot"></span>
                             </span>
-                            <span class="text-emerald-400 fw-semibold text-truncate" id="presenceStatusText">Active Session</span>
+                            <span class="text-emerald-400 fw-semibold text-truncate" id="presenceStatusText">Loading…</span>
                             <span id="blurBadge" class="badge bg-warning text-dark px-1.5 py-0.5 ms-1 d-none flex-shrink-0" style="font-size: 0.6rem;">
                                 <i class="fas fa-eye-slash me-0.5"></i> Blur
                             </span>
@@ -421,10 +421,11 @@
             </div>
 
             <!-- Input Row: [Emoji Icon] [Telegram Input Box] [Circular Send Button] -->
+            <div id="attachmentChip" class="d-none mb-1 px-2 py-1 rounded small d-flex align-items-center gap-2" style="background:rgba(59,130,246,.15)"><i class="fas fa-paperclip"></i><span id="attachmentChipName" class="text-truncate"></span><button type="button" class="btn btn-sm p-0 ms-auto" onclick="clearAttachment()" aria-label="Remove attachment">&times;</button></div>
             <div class="chat-input-bar-wrap" onmouseenter="handleInputHover(true)" onmouseleave="handleInputHover(false)">
                 <div class="chat-input-inner">
-                    <input type="file" id="attachmentInput" class="d-none" accept="image/*,.pdf,.txt,.doc,.docx,.xls,.xlsx,.zip" onchange="onAttachmentSelected(this)">
-                    <button type="button" class="btn btn-emoji-trigger" onclick="document.getElementById('attachmentInput').click()" title="Attach file (max 2 MB)" aria-label="Attach file">
+                    <input type="file" id="attachmentInput" class="d-none" accept="image/*,video/*,audio/*,.pdf,.txt,.doc,.docx,.xls,.xlsx,.zip" onchange="onAttachmentSelected(this)">
+                    <button type="button" class="btn btn-emoji-trigger" onclick="document.getElementById('attachmentInput').click()" title="Attach media/file (max 8 MB)" aria-label="Attach file">
                         <i class="fas fa-paperclip"></i>
                     </button>
                     <!-- Emoji Button -->
@@ -3173,7 +3174,7 @@ html, body {
         const wrap = document.querySelector('.chat-input-bar-wrap');
         const textarea = document.getElementById('messageInput');
         if (!textarea) return;
-        const hasText = textarea.value.trim().length > 0;
+        const _fi=document.getElementById('attachmentInput'); const hasText = textarea.value.trim().length > 0 || !!(_fi && _fi.files.length);
 
         if (hasText) {
             textarea.classList.add('has-text');
@@ -3517,16 +3518,9 @@ html, body {
             return;
         }
 
-        // On mobile/touch devices, Enter creates a newline naturally (send via send button)
-        const isMobileDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.innerWidth < 768);
-        if (event.key === 'Enter') {
-            if (isMobileDevice) {
-                return;
-            }
-            if (!event.shiftKey) {
-                event.preventDefault();
-                sendMessage(activePersona);
-            }
+        if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+            event.preventDefault();
+            sendMessage(activePersona);
         }
     }
 
@@ -4076,7 +4070,7 @@ html, body {
                 } else {
                     if (statusEl) {
                         statusEl.textContent = op.status_text || 'Offline';
-                        statusEl.className = 'text-white-50 small';
+                        statusEl.className = 'fw-semibold'; statusEl.style.opacity='0.75';
                     }
                     if (typingBubble) typingBubble.classList.add('d-none');
                     if (pulseEl) pulseEl.classList.add('d-none');
@@ -4183,6 +4177,7 @@ html, body {
         .catch(err => {
             isPolling = false;
             console.error('Polling error:', err);
+            const lc=document.getElementById('loadingChat'); if(lc) lc.classList.add('d-none');
         });
     }
 
@@ -4196,7 +4191,7 @@ html, body {
         autoResizeTextarea(textarea);
         updateInputBlurState();
         const btnSend = document.getElementById('btnMainSend');
-        const hasText = textarea.value.trim().length > 0;
+        const _fi=document.getElementById('attachmentInput'); const hasText = textarea.value.trim().length > 0 || !!(_fi && _fi.files.length);
 
         if (btnSend) {
             btnSend.disabled = !hasText;
@@ -4490,7 +4485,11 @@ html, body {
                     <div class="message-bubble position-relative">
                         ${senderNameHtml}
                         ${replyQuoteHtml}
-                        ${msg.attachment_name ? (String(msg.attachment_mime||'').startsWith('image/')
+                        ${msg.attachment_name ? (String(msg.attachment_mime||'').startsWith('video/')
+                            ? `<video controls preload="metadata" src="/chat/attachment/${msg.id}" style="max-width:300px;width:100%;border-radius:12px;display:block;margin-bottom:6px"></video>`
+                            : String(msg.attachment_mime||'').startsWith('audio/')
+                            ? `<audio controls src="/chat/attachment/${msg.id}" style="max-width:260px;display:block;margin-bottom:6px"></audio>`
+                            : String(msg.attachment_mime||'').startsWith('image/')
                             ? `<a href="/chat/attachment/${msg.id}" target="_blank" rel="noopener"><img src="/chat/attachment/${msg.id}" alt="${escapeHtml(msg.attachment_name)}" style="max-width:260px;width:100%;border-radius:12px;display:block;margin-bottom:6px"></a>`
                             : `<a href="/chat/attachment/${msg.id}" target="_blank" rel="noopener" class="d-flex align-items-center gap-2 text-decoration-none mb-1" style="color:inherit"><i class="fas fa-file-alt fa-lg"></i><span style="word-break:break-all">${escapeHtml(msg.attachment_name)}</span></a>`) : ''}
                         <div class="message-text" style="font-size: 0.95rem; line-height: 1.45; word-break: break-word;">
@@ -4608,7 +4607,8 @@ html, body {
     // ===================================================
     let isSending = false;
 
-    function onAttachmentSelected(el){ if(el.files.length){ const b=document.getElementById('btnMainSend'); if(b){b.disabled=false;b.classList.remove('btn-send-disabled');} el.title=el.files[0].name; } }
+    function onAttachmentSelected(el){ if(el.files.length){ const f=el.files[0]; if(f.size>8*1024*1024){alert('File max 8 MB ho sakti hai.'); el.value=''; return;} const chip=document.getElementById('attachmentChip'); if(chip){chip.classList.remove('d-none'); document.getElementById('attachmentChipName').textContent=f.name;} const inp=document.getElementById('messageInput'); if(inp){handleMessageInput(inp); inp.focus();} } }
+    function clearAttachment(){ const el=document.getElementById('attachmentInput'); if(el) el.value=''; const chip=document.getElementById('attachmentChip'); if(chip) chip.classList.add('d-none'); const inp=document.getElementById('messageInput'); if(inp) handleMessageInput(inp); }
     let searchMatches=[], searchIdx=-1;
     function jumpSearch(dir){ if(!searchMatches.length) return; searchIdx=(searchIdx+dir+searchMatches.length)%searchMatches.length; searchMatches[searchIdx].scrollIntoView({behavior:'smooth',block:'center'}); const badge=document.getElementById('searchResultsBadge'); if(badge) badge.textContent=(searchIdx+1)+' / '+searchMatches.length; }
     function sendMessage(senderName) {
@@ -4618,7 +4618,7 @@ html, body {
         const text = input.value.trim();
         const fileInput = document.getElementById('attachmentInput');
         const attachFile = (!editingMessageId && fileInput && fileInput.files.length) ? fileInput.files[0] : null;
-        if (attachFile && attachFile.size > 2*1024*1024) { alert('File max 2 MB ho sakti hai.'); return; }
+        if (attachFile && attachFile.size > 8*1024*1024) { alert('File max 8 MB ho sakti hai.'); return; }
 
         if (!text && !attachFile) {
             input.focus();
@@ -4681,14 +4681,14 @@ html, body {
         fd.append('sender_name', senderName);
         if (currentReply) { fd.append('reply_to_id', currentReply.id); fd.append('reply_to_text', currentReply.text||''); fd.append('reply_to_sender', currentReply.sender||''); }
         if (attachFile) fd.append('attachment', attachFile);
-        if (fileInput) fileInput.value = '';
         fetch('{{ route("chat.send") }}', {
             method: 'POST',
             headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
             body: fd
         })
-        .then(res => res.json())
+        .then(async res => { const data = await res.json().catch(()=>({})); if(!res.ok || data.status!=='success'){ const errs=data.errors?Object.values(data.errors).flat().join('\n'):(data.message||data.error||('Send failed ('+res.status+')')); throw new Error(errs);} return data; })
         .then(data => {
+            clearAttachment();
             if (data.status === 'success' && data.message) {
                 if (data.message.id > lastMessageId) {
                     lastMessageId = data.message.id;
@@ -4700,7 +4700,7 @@ html, body {
             }
         })
         .catch(err => {
-            console.error('Send message error:', err);
+            console.error('Send message error:', err); alert(err.message||'Message send nahi ho saka.');
             input.value = text;
             autoResizeTextarea(input);
             handleMessageInput(input);
