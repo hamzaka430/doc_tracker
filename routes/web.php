@@ -65,20 +65,21 @@ Route::middleware('auth')->group(function () {
     Route::get('/users', [\App\Http\Controllers\UserController::class, 'index'])->name('users.index');
     Route::post('/users/{user}/permissions', [\App\Http\Controllers\UserController::class, 'updatePermissions'])->name('users.updatePermissions');
 
-    // Secret Chat Support routes
-    Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
-    Route::post('/chat/setup-pin', [ChatController::class, 'setupPin'])->middleware('throttle:5,15')->name('chat.setupPin');
-    Route::post('/chat/verify-pin', [ChatController::class, 'verifyPin'])->middleware('throttle:10,15')->name('chat.verifyPin');
-    Route::post('/chat/lock', [ChatController::class, 'lock'])->name('chat.lock');
-    Route::post('/chat/messages', [ChatController::class, 'sendMessage'])->name('chat.send');
-    Route::get('/chat/attachment/{id}', [ChatController::class, 'downloadAttachment'])->name('chat.attachment');
-    Route::post('/chat/react', [ChatController::class, 'reactMessage'])->name('chat.react');
-    Route::post('/chat/edit', [ChatController::class, 'editMessage'])->name('chat.edit');
-    Route::delete('/chat/delete/{id}', [ChatController::class, 'deleteMessage'])->name('chat.delete');
-    Route::post('/chat/pin', [ChatController::class, 'togglePin'])->name('chat.pin');
-    Route::post('/chat/preferences', [ChatController::class, 'updatePreferences'])->name('chat.preferences');
-    Route::post('/chat/settings/names', [ChatController::class, 'updateNames'])->name('chat.updateNames');
-    Route::delete('/chat/messages/clear', [ChatController::class, 'clearChat'])->name('chat.clear');
+    // Work Notes routes
+    Route::get('/work-notes', [ChatController::class, 'index'])->name('chat.index');
+    Route::redirect('/chat', '/work-notes');
+    Route::post('/work-notes/setup-pin', [ChatController::class, 'setupPin'])->middleware('throttle:5,15')->name('chat.setupPin');
+    Route::post('/work-notes/verify-pin', [ChatController::class, 'verifyPin'])->middleware('throttle:10,15')->name('chat.verifyPin');
+    Route::post('/work-notes/lock', [ChatController::class, 'lock'])->name('chat.lock');
+    Route::post('/work-notes/messages', [ChatController::class, 'sendMessage'])->name('chat.send');
+    Route::get('/work-notes/attachment/{id}', [ChatController::class, 'downloadAttachment'])->name('chat.attachment');
+    Route::post('/work-notes/react', [ChatController::class, 'reactMessage'])->name('chat.react');
+    Route::post('/work-notes/edit', [ChatController::class, 'editMessage'])->name('chat.edit');
+    Route::delete('/work-notes/delete/{id}', [ChatController::class, 'deleteMessage'])->name('chat.delete');
+    Route::post('/work-notes/pin', [ChatController::class, 'togglePin'])->name('chat.pin');
+    Route::post('/work-notes/preferences', [ChatController::class, 'updatePreferences'])->name('chat.preferences');
+    Route::post('/work-notes/settings/names', [ChatController::class, 'updateNames'])->name('chat.updateNames');
+    Route::delete('/work-notes/messages/clear', [ChatController::class, 'clearChat'])->name('chat.clear');
 
 });
 
@@ -91,8 +92,8 @@ Route::middleware('auth')->group(function () {
 | Security is handled inside the controller via session('chat_unlocked').
 */
 Route::middleware('auth')->group(function () {
-    Route::get('/chat/messages', [ChatController::class, 'fetchMessages'])->name('chat.messages');
-    Route::get('/chat/unread-count', [ChatController::class, 'unreadCount'])->name('chat.unreadCount');
+    Route::get('/work-notes/messages', [ChatController::class, 'fetchMessages'])->name('chat.messages');
+    Route::get('/work-notes/unread-count', [ChatController::class, 'unreadCount'])->name('chat.unreadCount');
 });
 
 /*

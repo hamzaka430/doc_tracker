@@ -4521,12 +4521,12 @@ html, body {
                         ${senderNameHtml}
                         ${replyQuoteHtml}
                         ${msg.attachment_name ? (String(msg.attachment_mime||'').startsWith('video/')
-                            ? `<video controls preload="metadata" src="/chat/attachment/${msg.id}" style="max-width:300px;width:100%;border-radius:12px;display:block;margin-bottom:6px"></video>`
+                            ? `<video controls preload="metadata" src="/work-notes/attachment/${msg.id}" style="max-width:300px;width:100%;border-radius:12px;display:block;margin-bottom:6px"></video>`
                             : String(msg.attachment_mime||'').startsWith('audio/')
-                            ? `<audio controls src="/chat/attachment/${msg.id}" style="max-width:260px;display:block;margin-bottom:6px"></audio>`
+                            ? `<audio controls src="/work-notes/attachment/${msg.id}" style="max-width:260px;display:block;margin-bottom:6px"></audio>`
                             : String(msg.attachment_mime||'').startsWith('image/')
-                            ? `<a href="/chat/attachment/${msg.id}" target="_blank" rel="noopener"><img src="/chat/attachment/${msg.id}" alt="${escapeHtml(msg.attachment_name)}" style="max-width:260px;width:100%;border-radius:12px;display:block;margin-bottom:6px"></a>`
-                            : `<a href="/chat/attachment/${msg.id}" target="_blank" rel="noopener" class="d-flex align-items-center gap-2 text-decoration-none mb-1" style="color:inherit"><i class="fas fa-file-alt fa-lg"></i><span style="word-break:break-all">${escapeHtml(msg.attachment_name)}</span></a>`) : ''}
+                            ? `<a href="/work-notes/attachment/${msg.id}" target="_blank" rel="noopener"><img src="/work-notes/attachment/${msg.id}" alt="${escapeHtml(msg.attachment_name)}" style="max-width:260px;width:100%;border-radius:12px;display:block;margin-bottom:6px"></a>`
+                            : `<a href="/work-notes/attachment/${msg.id}" target="_blank" rel="noopener" class="d-flex align-items-center gap-2 text-decoration-none mb-1" style="color:inherit"><i class="fas fa-file-alt fa-lg"></i><span style="word-break:break-all">${escapeHtml(msg.attachment_name)}</span></a>`) : ''}
                         <div class="message-text" style="font-size: 0.95rem; line-height: 1.45; word-break: break-word;">
                             ${formattedText}
                         </div>
