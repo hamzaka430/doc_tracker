@@ -3911,17 +3911,22 @@ html, body {
     // ===================================================
     let chatEngineStarted = false;
 
-    function startPolling() {
-        if (pollInterval) clearInterval(pollInterval);
-        pollInterval = setInterval(() => fetchMessages(false), 1500);
+    let pollBackoffMs = 1500;
+    let pollCount = 0;
+    function schedulePoll(delay) {
+        if (pollInterval) clearTimeout(pollInterval);
+        pollInterval = setTimeout(() => fetchMessages(false), delay ?? pollBackoffMs);
     }
-
+    function startPolling() { schedulePoll(1500); }
     function stopPolling() {
-        if (pollInterval) {
-            clearInterval(pollInterval);
-            pollInterval = null;
-        }
+        if (pollInterval) { clearTimeout(pollInterval); pollInterval = null; }
     }
+    // Immediate sync when tab/window regains focus or network returns.
+    ['focus','pageshow','online'].forEach(ev => window.addEventListener(ev, () => {
+        if (!chatEngineStarted) return;
+        pollBackoffMs = 1500;
+        fetchMessages(false, true);
+    }));
 
     function startChatEngine() {
         if (chatEngineStarted) return;
@@ -3971,10 +3976,10 @@ html, body {
         document.addEventListener('visibilitychange', function() {
             if (!chatEngineStarted) return;
             if (document.hidden) {
-                stopPolling();
+                schedulePoll(15000); // slow background sync, never fully stopped
             } else {
-                fetchMessages(false);
-                startPolling();
+                pollBackoffMs = 1500;
+                fetchMessages(false, true);
             }
         });
 
@@ -4044,12 +4049,25 @@ html, body {
     // FETCH MESSAGES & REAL-TIME PRESENCE POLLING
     // ===================================================
     let pendingInitialFetch = false;
-    function fetchMessages(isInitial = false) {
-        if (isPolling) { if (isInitial) pendingInitialFetch = true; return; }
+    let pollStartedAt = 0;
+    let pollAbort = null;
+    function fetchMessages(isInitial = false, forceFull = false) {
+        if (isPolling) {
+            // Watchdog: a hung request must never block sync forever.
+            if (Date.now() - pollStartedAt > 9000 && pollAbort) { try { pollAbort.abort(); } catch(e) {} }
+            if (isInitial) pendingInitialFetch = true;
+            schedulePoll(1200);
+            return;
+        }
         isPolling = true;
+        pollStartedAt = Date.now();
+        pollCount++;
+        // Every ~30s do a full reconcile so any missed message self-heals.
+        const fullSync = forceFull || isInitial || (pollCount % 20 === 0);
 
         const params = new URLSearchParams();
-        if (lastMessageId > 0) params.append('after_id', lastMessageId);
+        if (!fullSync && lastMessageId > 0) params.append('after_id', lastMessageId);
+        params.append('_ts', Date.now());
         params.append('current_user', activePersona);
         params.append('is_typing', userIsTyping ? '1' : '0');
         params.append('active_status', userActiveStatus ? '1' : '0');
@@ -4057,9 +4075,10 @@ html, body {
 
         const url = '{{ route("chat.messages") }}?' + params.toString();
 
-        const _ctl = new AbortController(); const _to = setTimeout(() => _ctl.abort(), 20000);
+        const _ctl = new AbortController(); pollAbort = _ctl; const _to = setTimeout(() => _ctl.abort(), 8000);
         fetch(url, {
             signal: _ctl.signal,
+            cache: 'no-store',
             headers: {
                 'Accept': 'application/json',
                 'X-Requested-With': 'XMLHttpRequest'
@@ -4074,7 +4093,9 @@ html, body {
         })
         .then(data => {
             clearTimeout(_to);
-            isPolling = false;
+            isPolling = false; pollAbort = null;
+            pollBackoffMs = 1500;
+            schedulePoll(document.hidden ? 15000 : 1500);
             if (pendingInitialFetch) { pendingInitialFetch = false; setTimeout(() => fetchMessages(true), 50); }
             if (!data) return;
 
@@ -4155,8 +4176,7 @@ html, body {
 
                 data.messages.forEach(msg => {
                     if (msg.is_deleted) return;
-                    if (msg.id > lastMessageId) {
-                        lastMessageId = msg.id;
+                    if (!document.getElementById('msg-' + msg.id)) {
 
                         // Insert visual unread indicator divider before the first unseen message
                         if (isInitial && firstUnreadMsgId && msg.id === firstUnreadMsgId) {
@@ -4170,11 +4190,12 @@ html, body {
                             }
                         }
 
-                        renderMessage(msg);
-                        if (!isInitial && msg.sender_name !== activePersona) {
+                        try { renderMessage(msg); } catch(e) { console.error('render failed', msg.id, e); return; }
+                        if (!isInitial && msg.id > lastMessageId && msg.sender_name !== activePersona) {
                             hasNewFromOther = true;
                         }
                     }
+                    if (msg.id > lastMessageId) lastMessageId = msg.id;
                 });
 
                 if (hasNewFromOther) {
@@ -4208,7 +4229,9 @@ html, body {
         })
         .catch(err => {
             clearTimeout(_to);
-            isPolling = false;
+            isPolling = false; pollAbort = null;
+            pollBackoffMs = Math.min(pollBackoffMs * 2, 10000);
+            schedulePoll(pollBackoffMs);
             console.error('Polling error:', err);
             const lc=document.getElementById('loadingChat');
             if(lc && !document.querySelector('#messagesStream .message-row')){ lc.classList.remove('d-none'); lc.innerHTML='<p class="small text-center py-3">Messages load nahi ho sakay. <button type="button" class="btn btn-sm btn-primary ms-1" onclick="location.reload()">Retry</button></p>'; }

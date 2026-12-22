@@ -264,7 +264,7 @@ class ChatController extends Controller
         $updatedMessages = [];
         if ($afterId && is_numeric($afterId) && $afterId > 0) {
             $updatedMessages = ChatMessage::where('id', '<=', (int)$afterId)
-                ->where('updated_at', '>=', now()->subSeconds(15))
+                ->where('updated_at', '>=', now()->subSeconds(120))
                 ->get();
         }
 
