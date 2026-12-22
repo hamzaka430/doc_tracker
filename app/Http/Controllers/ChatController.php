@@ -282,13 +282,13 @@ class ChatController extends Controller
         if (empty($pData['last_seen'])) {
             // Fallback: other persona's last message time is their last activity.
             $lastMsgAt = ChatMessage::where('sender_name', $otherUser)->max('created_at');
-            if ($lastMsgAt) $pData = ['last_seen' => Carbon::parse($lastMsgAt)->timestamp, 'active_status' => false, 'is_typing' => false];
+            if ($lastMsgAt) $pData = ['last_seen' => Carbon::parse($lastMsgAt, 'Asia/Karachi')->timestamp, 'active_status' => false, 'is_typing' => false];
         }
         if (!empty($pData)) {
             $lastSeen = (int)($pData['last_seen'] ?? 0);
             if ($lastSeen > 0) {
                 $diffSeconds = now()->timestamp - $lastSeen;
-                $seenAt = Carbon::createFromTimestamp($lastSeen);
+                $seenAt = Carbon::createFromTimestamp($lastSeen, 'Asia/Karachi');
                 $otherPresence['last_seen_at'] = $seenAt->toIso8601String();
                 if ($diffSeconds <= 20 && !empty($pData['active_status'])) {
                     $otherPresence['is_online'] = true;

@@ -44,7 +44,7 @@
 <style>
 /* Critical CSS: avoid unstyled flash + profile dropdown above chat card */
 body{background:#f5f7fb;margin:0;font-family:system-ui,sans-serif}
-.main-header{z-index:1030}
+.main-header{z-index:1040 !important}
 .topbar-user{position:relative}
 .topbar-user .dropdown-menu{z-index:3000 !important;position:absolute}
 .sidebar-wrapper{padding-bottom:24px}

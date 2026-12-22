@@ -57,7 +57,7 @@ class ChatMessage extends Model
      */
     public function getFormattedTimeAttribute(): string
     {
-        return $this->created_at ? $this->created_at->format('g:i A') : '';
+        return $this->created_at ? $this->created_at->copy()->setTimezone('Asia/Karachi')->format('g:i A') : '';
     }
 
     /**
