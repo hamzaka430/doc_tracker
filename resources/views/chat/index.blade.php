@@ -520,6 +520,18 @@
                         <button type="button" class="btn btn-dark border border-secondary border-opacity-25 text-start text-white" onclick="toggleSound()">
                             <i class="fas fa-volume-up me-2" id="soundIcon"></i><span id="settingsSoundText">Notification Sound: On</span>
                         </button>
+                        <button type="button" class="btn btn-dark border border-secondary border-opacity-25 text-start text-white" onclick="toggleBrowserNotifications()">
+                            <i class="fas fa-bell me-2" id="browserNotifIcon"></i><span id="browserNotifText">Browser Notifications: Off</span>
+                        </button>
+                        <div class="d-flex align-items-center justify-content-between p-2 rounded bg-dark border border-secondary border-opacity-25">
+                            <span class="text-white small"><i class="fas fa-text-height me-2"></i>Font Size</span>
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Font size">
+                                <button type="button" class="btn btn-outline-light font-size-btn" data-font-size="s" onclick="setFontSize('s')">S</button>
+                                <button type="button" class="btn btn-outline-light font-size-btn" data-font-size="m" onclick="setFontSize('m')">M</button>
+                                <button type="button" class="btn btn-outline-light font-size-btn" data-font-size="l" onclick="setFontSize('l')">L</button>
+                                <button type="button" class="btn btn-outline-light font-size-btn" data-font-size="xl" onclick="setFontSize('xl')">XL</button>
+                            </div>
+                        </div>
                         <button type="button" class="btn btn-dark border border-danger border-opacity-50 text-start text-danger" onclick="confirmClearChat()">
                             <i class="fas fa-trash-alt me-2"></i>Clear Work Notes
                         </button>
@@ -2838,6 +2850,10 @@ html, body {
 .chat-main-card:not(.chat-theme-white) #emojiSearchInput::placeholder{color:#94a3b8}
 .chat-main-card:not(.chat-theme-white) .btn-telegram-header{color:#f1f5f9}
 .emoji-grid-item{cursor:pointer}
+#chatMainCard{--wn-font-size:0.95rem}
+#chatMainCard .message-text{font-size:var(--wn-font-size) !important}
+#chatMainCard .message-textarea{font-size:var(--wn-font-size) !important}
+.font-size-btn.active{background:#2563eb !important;color:#fff !important;border-color:#2563eb !important}
 .quick-reaction-more{font-size:1rem;font-weight:700;color:inherit;background:rgba(127,127,127,.25);border-radius:50%;width:32px;height:32px}
 </style>
 
@@ -2981,6 +2997,8 @@ html, body {
     let isPolling = false;
     let pollInterval = null;
     let soundEnabled = localStorage.getItem('chat_sound_enabled') !== 'false';
+    let browserNotifEnabled = localStorage.getItem('chat_browser_notif') === 'true';
+    let wnFontSize = localStorage.getItem('chat_font_size') || 'm';
     let blurEnabled = localStorage.getItem('chat_blur_enabled') === 'true';
     let themeMode = localStorage.getItem('chat_theme_mode') || 'black'; // 'black' or 'white'
     let participantNames = {
@@ -3068,6 +3086,84 @@ html, body {
             if (mobileText) mobileText.textContent = 'Sound: Muted';
             if (settingsText) settingsText.textContent = 'Notification Sound: Off';
         }
+    }
+
+    // BROWSER NOTIFICATIONS (page open, opposite persona only, generic text)
+    function applyBrowserNotifUi() {
+        const txt = document.getElementById('browserNotifText');
+        const icon = document.getElementById('browserNotifIcon');
+        if (!('Notification' in window)) {
+            if (txt) txt.textContent = 'Browser Notifications: Not supported';
+            return;
+        }
+        const on = browserNotifEnabled && Notification.permission === 'granted';
+        if (txt) txt.textContent = 'Browser Notifications: ' + (on ? 'On' : (Notification.permission === 'denied' ? 'Blocked in browser' : 'Off'));
+        if (icon) icon.className = 'fas ' + (on ? 'fa-bell' : 'fa-bell-slash') + ' me-2';
+    }
+    function toggleBrowserNotifications() {
+        if (!('Notification' in window)) { applyBrowserNotifUi(); return; }
+        if (browserNotifEnabled && Notification.permission === 'granted') {
+            browserNotifEnabled = false;
+            localStorage.setItem('chat_browser_notif', 'false');
+            applyBrowserNotifUi();
+            return;
+        }
+        Notification.requestPermission().then(perm => {
+            browserNotifEnabled = (perm === 'granted');
+            localStorage.setItem('chat_browser_notif', browserNotifEnabled ? 'true' : 'false');
+            applyBrowserNotifUi();
+            if (browserNotifEnabled) {
+                try { new Notification('Work Notes', { body: 'Notifications on hain.' }); } catch(e) {}
+            }
+        }).catch(() => applyBrowserNotifUi());
+    }
+    function showBrowserNotification() {
+        if (!browserNotifEnabled || !('Notification' in window) || Notification.permission !== 'granted') return;
+        if (!document.hidden && document.hasFocus()) return; // page samne hai, chime kaafi hai
+        try {
+            const n = new Notification('Work Notes', { body: 'New entry received.', tag: 'work-notes-new' });
+            n.onclick = function() { window.focus(); n.close(); };
+        } catch(e) {}
+    }
+
+    // FONT SIZE (S/M/L/XL, persisted)
+    function applyFontSize() {
+        const sizes = { s: '0.85rem', m: '0.95rem', l: '1.08rem', xl: '1.22rem' };
+        if (!sizes[wnFontSize]) wnFontSize = 'm';
+        const card = document.getElementById('chatMainCard');
+        if (card) card.style.setProperty('--wn-font-size', sizes[wnFontSize]);
+        document.querySelectorAll('.font-size-btn').forEach(b => {
+            b.classList.toggle('active', b.getAttribute('data-font-size') === wnFontSize);
+        });
+    }
+    function setFontSize(size) {
+        wnFontSize = size;
+        localStorage.setItem('chat_font_size', size);
+        applyFontSize();
+    }
+
+    // DRAFT AUTOSAVE (per persona, localStorage)
+    function draftKey(persona) { return 'chat_draft_' + (persona || activePersona); }
+    function saveDraft() {
+        if (editingMessageId) return;
+        const input = document.getElementById('messageInput');
+        if (!input) return;
+        try {
+            if (input.value) localStorage.setItem(draftKey(), input.value);
+            else localStorage.removeItem(draftKey());
+        } catch(e) {}
+    }
+    function restoreDraft() {
+        const input = document.getElementById('messageInput');
+        if (!input) return;
+        let draft = '';
+        try { draft = localStorage.getItem(draftKey()) || ''; } catch(e) {}
+        input.value = draft;
+        autoResizeTextarea(input);
+        handleMessageInput(input);
+    }
+    function clearDraft() {
+        try { localStorage.removeItem(draftKey()); } catch(e) {}
     }
 
     // CHAT THEMES HANDLER
@@ -3253,7 +3349,9 @@ html, body {
     }
 
     function updateActivePersona(persona) {
+        saveDraft(); // puranay persona ka draft mehfooz
         activePersona = persona;
+        restoreDraft();
         setTimeout(() => fetchMessages(), 50);
         localStorage.setItem('chat_active_persona', persona);
         
@@ -3553,12 +3651,7 @@ html, body {
         const editBar = document.getElementById('editBar');
         if (editBar) editBar.classList.add('d-none');
 
-        const input = document.getElementById('messageInput');
-        if (input) {
-            input.value = '';
-            autoResizeTextarea(input);
-            handleMessageInput(input);
-        }
+        restoreDraft(); // edit cancel honay par asal draft wapas
     }
 
     function handleInputKey(event) {
@@ -3966,6 +4059,8 @@ html, body {
         applySoundUi();
         applyThemeUi();
         applyBlurUi();
+        applyBrowserNotifUi();
+        applyFontSize();
 
         // Restore privacy toggles
         const toggleActive = document.getElementById('toggleActiveStatus');
@@ -3988,7 +4083,7 @@ html, body {
         // Initialize message input & button state
         const msgInput = document.getElementById('messageInput');
         if (msgInput) {
-            handleMessageInput(msgInput);
+            restoreDraft();
             msgInput.focus();
         }
     }
@@ -4231,6 +4326,7 @@ html, body {
 
                 if (hasNewFromOther) {
                     playNotificationChime();
+                    showBrowserNotification();
                 }
 
                 if (isInitial) {
@@ -4277,6 +4373,7 @@ html, body {
 
     function handleMessageInput(textarea) {
         if (!textarea) return;
+        saveDraft();
         autoResizeTextarea(textarea);
         updateInputBlurState();
         const btnSend = document.getElementById('btnMainSend');
@@ -4778,6 +4875,7 @@ html, body {
         .then(async res => { const data = await res.json().catch(()=>({})); if(!res.ok || data.status!=='success'){ const errs=data.errors?Object.values(data.errors).flat().join('\n'):(data.message||data.error||('Send failed ('+res.status+')')); throw new Error(errs);} return data; })
         .then(data => {
             clearAttachment();
+            clearDraft();
             if (data.status === 'success' && data.message) {
                 if (data.message.id > lastMessageId) {
                     lastMessageId = data.message.id;
