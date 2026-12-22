@@ -167,6 +167,9 @@
                         <i class="fas fa-search" style="font-size: 18px;"></i>
                     </button>
 
+                    <button type="button" class="btn btn-telegram-header h-9 w-9 rounded-full d-inline-flex align-items-center justify-content-center p-0" onclick="togglePrivacyBlur()" title="Privacy Blur" aria-label="Privacy Blur" style="width: 36px; height: 36px; border-radius: 9999px;">
+                        <i class="fas fa-eye-slash" style="font-size: 18px;"></i>
+                    </button>
                     <!-- Three-dots (⋮) Menu Button -->
                     <div class="dropdown position-relative d-inline-block">
                         <button type="button" class="btn btn-telegram-header h-9 w-9 rounded-full d-inline-flex align-items-center justify-content-center p-0" id="btnMobileHeaderMenu" onclick="toggleMobileHeaderMenu(event)" aria-expanded="false" title="More options" aria-label="More options" style="width: 36px; height: 36px; border-radius: 9999px;">
@@ -231,6 +234,9 @@
 
                     <!-- Desktop Extra Buttons (Visible on tablet & desktop >= 768px, Hidden on Mobile) -->
                     <div class="d-none d-md-flex align-items-center gap-1.5">
+                        <button type="button" class="btn btn-telegram-header" onclick="togglePrivacyBlur()" title="Privacy Blur" aria-label="Privacy Blur">
+                            <i class="fas fa-eye-slash"></i> <span class="d-none d-lg-inline ms-1">Blur</span>
+                        </button>
                         <!-- Chat Settings & Customization -->
                         <button type="button" class="btn btn-telegram-header" data-bs-toggle="modal" data-bs-target="#chatSettingsModal" title="Settings, Themes & Nicknames" aria-label="Work Notes Settings">
                             <i class="fas fa-sliders-h"></i> <span class="d-none d-lg-inline ms-1">Settings</span>
