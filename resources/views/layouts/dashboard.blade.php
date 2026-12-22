@@ -458,7 +458,7 @@ body{background:#f5f7fb;margin:0;font-family:system-ui,sans-serif}
                 }
                 const persona = localStorage.getItem('chat_active_persona') || '';
                 fetch('{{ route("chat.unreadCount") }}?user=' + encodeURIComponent(persona), {
-                    headers: { 'Accept': 'application/json' }
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
                 })
                 .then(function(r) { return r.json(); })
                 .then(function(data) {

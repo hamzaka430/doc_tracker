@@ -17,5 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // Chat endpoints never redirect or leak: unauthenticated = 401 JSON.
+        $exceptions->render(function (\Illuminate\Auth\AuthenticationException $e, \Illuminate\Http\Request $request) {
+            if ($request->is('chat/*')) {
+                return response()->json(['error' => 'Unauthenticated.'], 401)
+                    ->header('Cache-Control', 'no-store, private');
+            }
+        });
     })->create();

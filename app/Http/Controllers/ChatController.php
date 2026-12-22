@@ -46,6 +46,12 @@ class ChatController extends Controller
     }
     private function markUnlocked(): void { session(['chat_unlocked'=>true,'chat_last_activity'=>now()->timestamp]); }
 
+    /** Chat data is only served to the Chat Support UI itself (AJAX), never to a direct browser navigation. */
+    private function isChatUiRequest(Request $request): bool
+    {
+        return $request->ajax() && $request->header('X-Requested-With') === 'XMLHttpRequest';
+    }
+
     public function index(Request $request): View
     {
         // Whenever a user visits or reloads /chat, always reset the unlocked session
@@ -158,6 +164,9 @@ class ChatController extends Controller
      */
     public function fetchMessages(Request $request): JsonResponse
     {
+        if (!$this->isChatUiRequest($request)) {
+            return response()->json(['error' => 'Forbidden.'], 403)->header('Cache-Control', 'no-store, private');
+        }
         if (!$this->chatUnlocked()) {
             return response()->json(['error' => 'Unauthorized. Chat is locked.'], 403);
         }
@@ -560,6 +569,8 @@ class ChatController extends Controller
     public function downloadAttachment($id)
     {
         if (!$this->chatUnlocked()) abort(403);
+        $refererHost = parse_url((string) request()->headers->get('referer'), PHP_URL_HOST);
+        if (!$refererHost || $refererHost !== request()->getHost()) abort(403);
         $msg = ChatMessage::findOrFail($id);
         if (!$msg->attachment_data) abort(404);
         $raw = base64_decode(Crypt::decryptString($msg->attachment_data));
@@ -567,6 +578,7 @@ class ChatController extends Controller
             'Content-Type' => $msg->attachment_mime ?: 'application/octet-stream',
             'Content-Disposition' => 'inline; filename="' . str_replace('"','', $msg->attachment_name ?: 'file') . '"',
             'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'no-store, private',
         ]);
     }
 
@@ -575,6 +587,9 @@ class ChatController extends Controller
      */
     public function unreadCount(Request $request): JsonResponse
     {
+        if (!$this->isChatUiRequest($request)) {
+            return response()->json(['error' => 'Forbidden.'], 403)->header('Cache-Control', 'no-store, private');
+        }
         if (!$this->chatUnlocked()) {
             return response()->json(['unread_count' => 0], 403);
         }
