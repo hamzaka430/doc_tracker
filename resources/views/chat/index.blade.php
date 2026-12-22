@@ -1453,8 +1453,8 @@ html, body {
 .privacy-blur-active #replyBar,
 .privacy-blur-active #editBar,
 .privacy-blur-active #emptyChat {
-    filter: blur(14px) !important;
-    opacity: 0.18 !important;
+    filter: blur(22px) !important;
+    opacity: 0.12 !important;
     user-select: none !important;
     pointer-events: auto;
     transition: filter 0.22s ease, opacity 0.22s ease;
@@ -1462,8 +1462,8 @@ html, body {
 
 /* BUG 1 & 2: Message bubble blur (6px) and immediate re-blur on mouse leave */
 .privacy-blur-active .message-bubble {
-    filter: blur(6px) !important;
-    opacity: 0.45 !important;
+    filter: blur(12px) !important;
+    opacity: 0.3 !important;
     user-select: none !important;
     pointer-events: auto;
     transition: filter 0.12s ease, opacity 0.12s ease;
@@ -1498,15 +1498,26 @@ html, body {
     opacity: 1 !important;
 }
 
-/* When Privacy Blur is active: ONLY blur the message textarea IF it has typed text */
-.privacy-blur-active .message-textarea.has-text,
-.privacy-blur-active .message-textarea:not(:placeholder-shown) {
-    filter: blur(5px) !important;
-    opacity: 0.45 !important;
-    transition: filter 0.12s ease, opacity 0.12s ease;
+/* Blur ON: entire input area blurred - A/B switcher, attachment/emoji/send icons, composer */
+.privacy-blur-active .participant-switcher-bar,
+.privacy-blur-active #attachmentChip,
+.privacy-blur-active #typingIndicator,
+.privacy-blur-active .chat-input-bar-wrap {
+    filter: blur(14px) !important;
+    opacity: 0.35 !important;
+    user-select: none !important;
+    transition: filter 0.15s ease, opacity 0.15s ease;
+}
+.privacy-blur-active .message-textarea {
+    filter: blur(10px) !important;
+    opacity: 0.4 !important;
 }
 
-/* Hovering over the input bar or textarea unblurs the typed text so user can read/inspect */
+/* Hovering the input area peeks (unblurs) so user can type/read; leaving re-blurs */
+.privacy-blur-active .participant-switcher-bar:hover,
+.privacy-blur-active #attachmentChip:hover,
+.privacy-blur-active .chat-input-bar-wrap:hover,
+.privacy-blur-active .chat-input-bar-wrap.input-hovered,
 .privacy-blur-active .chat-input-bar-wrap:hover .message-textarea,
 .privacy-blur-active .chat-input-bar-wrap.input-hovered .message-textarea,
 .privacy-blur-active .message-textarea:hover {
@@ -1516,15 +1527,7 @@ html, body {
     opacity: 1 !important;
 }
 
-/* UI action buttons in the input bar are NEVER blurred */
-.btn-emoji-trigger,
-.btn-send-main,
-.privacy-blur-active .btn-emoji-trigger,
-.privacy-blur-active .btn-send-main {
-    filter: none !important;
-    -webkit-filter: none !important;
-    opacity: 1 !important;
-}
+/* Input icons/buttons blur with the composer (container filter above covers them) */
 
 /* Placeholder is ALWAYS crisp, unblurred, and visible when input is empty (Telegram & Instagram style) */
 .message-textarea::placeholder {
@@ -1533,7 +1536,6 @@ html, body {
     -webkit-text-fill-color: var(--chat-text-muted, #94a3b8) !important;
     font-size: 15px !important;
     line-height: 22px !important;
-    filter: none !important;
 }
 
 .chat-main-card.chat-theme-white .message-textarea::placeholder {
