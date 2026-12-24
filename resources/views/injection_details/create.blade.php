@@ -454,7 +454,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
-    // AUTO CALCULATION: Error = Opt Qty - Pkg Qty - Rejection
+    // AUTO CALCULATION: Error = |Opt Qty - Pkg Qty - Rejection|
     // Error auto-fills while user has not typed it manually; manual edit stops auto-fill for that row.
     function vialsNum(v) { const n = parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return isNaN(n) ? null : n; }
     function vialsCalcRow(row) {
@@ -465,9 +465,9 @@ document.addEventListener('DOMContentLoaded', function () {
         const o = vialsNum(opt.value), p = vialsNum(pkg.value),
               r = rej ? vialsNum(rej.value) : null, b = batch ? vialsNum(batch.value) : null;
         if (o !== null && p !== null && err.dataset.manual !== '1') {
-            err.value = Math.max(0, Math.round(o - p - (r || 0)));
+            err.value = Math.abs(Math.round(o - p - (r || 0)));
             err.classList.add('bg-info-subtle');
-            err.title = 'Auto: Opt Qty - Pkg Qty - Rejection';
+            err.title = 'Auto: |Opt Qty - Pkg Qty - Rejection|';
         }
         let summary = row.querySelector('.vials-calc-summary');
         if (!summary) {
@@ -478,13 +478,13 @@ document.addEventListener('DOMContentLoaded', function () {
         if (o === null && p === null) { summary.innerHTML = ''; return; }
         const e = vialsNum(err.value);
         const diff = (o !== null && p !== null) ? o - p : null;
-        const accounted = (r || 0) + (e || 0);
+        const expectedError = (o !== null && p !== null) ? Math.abs(o - p - (r || 0)) : null;
         let html = '';
         if (diff !== null) html += '<span class="badge bg-secondary me-1">Opt - Pkg = ' + diff + '</span>';
         if (diff !== null) {
-            html += (diff === accounted)
+            html += (e === expectedError)
                 ? '<span class="badge bg-success">Balanced ✓</span>'
-                : '<span class="badge bg-warning text-dark">Difference: ' + (diff - accounted) + ' unaccounted</span>';
+                : '<span class="badge bg-warning text-dark">Difference: ' + Math.abs(expectedError - (e || 0)) + ' unaccounted</span>';
         }
         summary.innerHTML = html;
     }
