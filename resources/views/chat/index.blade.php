@@ -981,7 +981,7 @@ html, body {
     transform: translateY(-1px);
 }
 .btn-chat-dark-blue {
-    background: #eaf1ff !important;
+    background: transparent !important;
     border-color: #0a2a5e !important;
     color: #0a2a5e !important;
 }
@@ -989,7 +989,7 @@ html, body {
     color: #0a2a5e !important;
 }
 .btn-chat-dark-blue:hover, .btn-chat-dark-blue:focus {
-    background: #d6e4ff !important;
+    background: transparent !important;
     border-color: #0a2a5e !important;
     color: #0a2a5e !important;
 }
