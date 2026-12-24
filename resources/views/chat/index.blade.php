@@ -144,6 +144,9 @@
                     <div class="text-white-50" style="font-size:.7rem;" id="notesCount">Saved notes</div>
                 </div>
                 <div class="d-flex align-items-center gap-1.5 flex-nowrap ms-auto">
+                    <a href="{{ route('dashboard') }}" class="btn btn-telegram-header" title="Back to home" aria-label="Back to home">
+                        <i class="fas fa-home"></i> <span class="d-none d-sm-inline ms-1">Home</span>
+                    </a>
                     <button type="button" class="btn btn-telegram-header btn-chat-dark-blue" onclick="flipToChat()" title="Open chat" aria-label="Open chat">
                         <i class="fas fa-comments"></i> <span class="ms-1">Chat</span>
                     </button>
@@ -202,6 +205,7 @@
 
                 <!-- Mobile Header Actions (< 640px, visible on mobile, hidden on sm:) -->
                 <div class="d-flex d-sm-none align-items-center gap-1.5 flex-nowrap ms-auto flex-shrink-0">
+                    <a href="{{ route('dashboard') }}" class="btn btn-telegram-header h-9 w-9 rounded-full d-inline-flex align-items-center justify-content-center p-0" title="Back to home" aria-label="Back to home" style="width:36px;height:36px;border-radius:9999px;"><i class="fas fa-home" style="font-size:18px;"></i></a>
                     <!-- Search Conversation Toggle Button -->
                     <button type="button" class="btn btn-telegram-header h-9 w-9 rounded-full d-inline-flex align-items-center justify-content-center p-0" onclick="flipToNotes()" title="Saved notes" aria-label="Saved notes" style="width:36px;height:36px;border-radius:9999px;"><i class="fas fa-sticky-note" style="font-size:18px;"></i></button>
                     <button type="button" class="btn btn-telegram-header h-9 w-9 rounded-full d-inline-flex align-items-center justify-content-center p-0" onclick="toggleSearch()" title="Search conversation" aria-label="Search conversation" style="width: 36px; height: 36px; border-radius: 9999px;">
@@ -268,6 +272,7 @@
 
                 <!-- Desktop Toolbar Buttons (Visible on sm: and above, hidden on mobile) -->
                 <div class="d-none d-sm-flex align-items-center gap-1.5 flex-nowrap ms-auto flex-shrink-0">
+                    <a href="{{ route('dashboard') }}" class="btn btn-telegram-header" title="Back to home" aria-label="Back to home"><i class="fas fa-home"></i> <span class="d-none d-lg-inline ms-1">Home</span></a>
                     <!-- Search Conversation Toggle Button (Visible on Mobile & Desktop) -->
                     <button type="button" class="btn btn-telegram-header" onclick="flipToNotes()" title="Saved notes" aria-label="Saved notes"><i class="fas fa-sticky-note"></i> <span class="d-none d-lg-inline ms-1">Notes</span></button>
                     <button type="button" class="btn btn-telegram-header" id="btnToggleSearch" onclick="toggleSearch()" title="Search conversation" aria-label="Search conversation">

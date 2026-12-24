@@ -8,7 +8,7 @@
     
     <link rel="icon" href="{{ asset('Dashboard/assets/img/favicon.svg') }}" type="image/svg+xml" />
     
-    <script src="{{ asset('Dashboard/assets/js/plugin/webfont/webfont.min.js') }}?v=20261224m5"></script>
+    <script src="{{ asset('Dashboard/assets/js/plugin/webfont/webfont.min.js') }}?v=20261224m6"></script>
     <script>
         WebFont.load({
             google: { families: ["Public Sans:300,400,500,600,700"] },
@@ -19,7 +19,7 @@
                     "Font Awesome 5 Brands",
                     "simple-line-icons",
                 ],
-                urls: ["{{ asset('Dashboard/assets/css/fonts.min.css') }}?v=20261224m5"],
+                urls: ["{{ asset('Dashboard/assets/css/fonts.min.css') }}?v=20261224m6"],
             },
             active: function () {
                 sessionStorage.fonts = true;
@@ -27,9 +27,9 @@
         });
     </script>
 
-    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/bootstrap.min.css') }}?v=20261224m5" />
-    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/plugins.min.css') }}?v=20261224m5" />
-    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/kaiadmin.min.css') }}?v=20261224m5" />
+    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/bootstrap.min.css') }}?v=20261224m6" />
+    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/plugins.min.css') }}?v=20261224m6" />
+    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/kaiadmin.min.css') }}?v=20261224m6" />
     
     <style>
         body {
@@ -156,8 +156,8 @@
         </div>
     </div>
 
-    <script src="{{ asset('Dashboard/assets/js/core/jquery-3.7.1.min.js') }}?v=20261224m5"></script>
-    <script src="{{ asset('Dashboard/assets/js/core/popper.min.js') }}?v=20261224m5"></script>
-    <script src="{{ asset('Dashboard/assets/js/core/bootstrap.min.js') }}?v=20261224m5"></script>
+    <script src="{{ asset('Dashboard/assets/js/core/jquery-3.7.1.min.js') }}?v=20261224m6"></script>
+    <script src="{{ asset('Dashboard/assets/js/core/popper.min.js') }}?v=20261224m6"></script>
+    <script src="{{ asset('Dashboard/assets/js/core/bootstrap.min.js') }}?v=20261224m6"></script>
 </body>
 </html>
