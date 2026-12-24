@@ -246,6 +246,13 @@ body{background:#f5f7fb;margin:0;font-family:'Public Sans',system-ui,sans-serif}
                             $visibleIds = auth()->user()?->getVisibleUserIds() ?? [];
                             $pendingCount = !empty($visibleIds) ? \App\Models\Product::whereIn('user_id', $visibleIds)->where('status', 'pending')->count() : 0;
                             $submittedCount = !empty($visibleIds) ? \App\Models\Product::whereIn('user_id', $visibleIds)->where('status', 'submitted')->count() : 0;
+                            $activeSessionsCount = 0;
+                            if (auth()->check() && config('session.driver') === 'database' && \Illuminate\Support\Facades\Schema::hasTable('sessions')) {
+                                $activeSessionsCount = \Illuminate\Support\Facades\DB::table('sessions')
+                                    ->where('user_id', auth()->id())
+                                    ->where('last_activity', '>=', now()->subMinutes((int) config('session.lifetime', 120))->timestamp)
+                                    ->count();
+                            }
                         @endphp
                         <div class="d-flex align-items-center gap-2 ms-1 ms-md-3">
                             <a href="{{ route('products.pending') }}" class="topbar-stat-pill bg-warning text-dark shadow-sm" title="{{ $pendingCount }} Pending Documents">
@@ -261,7 +268,13 @@ body{background:#f5f7fb;margin:0;font-family:'Public Sans',system-ui,sans-serif}
                         </div>
 
                         <ul class="navbar-nav topbar-nav ms-auto align-items-center">
-                            
+                            <li class="nav-item me-2">
+                                <a href="{{ route('profile.edit') }}#active-sessions" class="topbar-stat-pill bg-primary text-white shadow-sm" title="{{ $activeSessionsCount }} Active Sessions — kitne systems par login hain">
+                                    <i class="fas fa-desktop me-1"></i>
+                                    <span>{{ $activeSessionsCount }}</span>
+                                    <span class="d-none d-md-inline ms-1">Devices</span>
+                                </a>
+                            </li>
                             <li class="nav-item topbar-user dropdown hidden-caret">
                                 <a class="dropdown-toggle profile-pic" data-bs-toggle="dropdown" href="#" aria-expanded="false">
                                     <div class="avatar-sm">

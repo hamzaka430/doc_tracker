@@ -47,7 +47,7 @@
                 </div>
             </div>
 
-            <div class="card mb-4">
+            <div class="card mb-4" id="active-sessions">
                 <div class="card-header border-bottom">
                     <h4 class="card-title mb-0">Active Sessions</h4>
                     <p class="text-muted mb-0 small">Har system jahan aap ka account is waqt login hai.</p>
