@@ -981,14 +981,17 @@ html, body {
     transform: translateY(-1px);
 }
 .btn-chat-dark-blue {
-    background: #0a2a5e !important;
+    background: #eaf1ff !important;
     border-color: #0a2a5e !important;
-    color: #ffffff !important;
+    color: #0a2a5e !important;
+}
+.btn-chat-dark-blue i, .btn-chat-dark-blue span {
+    color: #0a2a5e !important;
 }
 .btn-chat-dark-blue:hover, .btn-chat-dark-blue:focus {
-    background: #123a7d !important;
-    border-color: #123a7d !important;
-    color: #ffffff !important;
+    background: #d6e4ff !important;
+    border-color: #0a2a5e !important;
+    color: #0a2a5e !important;
 }
 
 /* ========================================================= */
