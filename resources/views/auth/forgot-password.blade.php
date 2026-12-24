@@ -9,7 +9,7 @@
     <link rel="icon" href="{{ asset('Dashboard/assets/img/favicon.svg') }}" type="image/svg+xml" />
     
     <!-- Fonts and icons -->
-    <script src="{{ asset('Dashboard/assets/js/plugin/webfont/webfont.min.js') }}"></script>
+    <script src="{{ asset('Dashboard/assets/js/plugin/webfont/webfont.min.js') }}?v=20261224m3"></script>
     <script>
         WebFont.load({
             google: { families: ["Public Sans:300,400,500,600,700"] },
@@ -20,7 +20,7 @@
                     "Font Awesome 5 Brands",
                     "simple-line-icons",
                 ],
-                urls: ["{{ asset('Dashboard/assets/css/fonts.min.css') }}"],
+                urls: ["{{ asset('Dashboard/assets/css/fonts.min.css') }}?v=20261224m3"],
             },
             active: function () {
                 sessionStorage.fonts = true;
@@ -29,9 +29,9 @@
     </script>
 
     <!-- CSS Files -->
-    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/bootstrap.min.css') }}" />
-    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/plugins.min.css') }}" />
-    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/kaiadmin.min.css') }}" />
+    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/bootstrap.min.css') }}?v=20261224m3" />
+    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/plugins.min.css') }}?v=20261224m3" />
+    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/kaiadmin.min.css') }}?v=20261224m3" />
     
     <style>
         body {
@@ -209,8 +209,8 @@
     </div>
 
     <!-- Core JS Files -->
-    <script src="{{ asset('Dashboard/assets/js/core/jquery-3.7.1.min.js') }}"></script>
-    <script src="{{ asset('Dashboard/assets/js/core/popper.min.js') }}"></script>
-    <script src="{{ asset('Dashboard/assets/js/core/bootstrap.min.js') }}"></script>
+    <script src="{{ asset('Dashboard/assets/js/core/jquery-3.7.1.min.js') }}?v=20261224m3"></script>
+    <script src="{{ asset('Dashboard/assets/js/core/popper.min.js') }}?v=20261224m3"></script>
+    <script src="{{ asset('Dashboard/assets/js/core/bootstrap.min.js') }}?v=20261224m3"></script>
 </body>
 </html>

@@ -17,17 +17,17 @@
     <!-- Fonts and icons: direct stylesheet so icons render on first paint -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="{{ asset('Dashboard/assets/css/bootstrap.min.css') }}?v={{ @filemtime(public_path('Dashboard/assets/css/bootstrap.min.css')) }}">
-    <link rel="preload" as="style" href="{{ asset('Dashboard/assets/css/kaiadmin.min.css') }}?v={{ @filemtime(public_path('Dashboard/assets/css/kaiadmin.min.css')) }}">
-    <link rel="preload" as="style" href="{{ asset('Dashboard/assets/css/fonts.min.css') }}?v={{ @filemtime(public_path('Dashboard/assets/css/fonts.min.css')) }}">
+    <link rel="preload" as="style" href="{{ asset('Dashboard/assets/css/bootstrap.min.css') }}?v={{ @filemtime(public_path('Dashboard/assets/css/bootstrap.min.css')) }}-20261224m3">
+    <link rel="preload" as="style" href="{{ asset('Dashboard/assets/css/kaiadmin.min.css') }}?v={{ @filemtime(public_path('Dashboard/assets/css/kaiadmin.min.css')) }}-20261224m3">
+    <link rel="preload" as="style" href="{{ asset('Dashboard/assets/css/fonts.min.css') }}?v={{ @filemtime(public_path('Dashboard/assets/css/fonts.min.css')) }}-20261224m3">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap">
-    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/fonts.min.css') }}?v={{ @filemtime(public_path('Dashboard/assets/css/fonts.min.css')) }}" />
+    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/fonts.min.css') }}?v={{ @filemtime(public_path('Dashboard/assets/css/fonts.min.css')) }}-20261224m3" />
 
     <!-- CSS Files (versioned for long cache) -->
-    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/bootstrap.min.css') }}?v={{ @filemtime(public_path('Dashboard/assets/css/bootstrap.min.css')) }}" />
-    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/plugins.min.css') }}?v={{ @filemtime(public_path('Dashboard/assets/css/plugins.min.css')) }}" />
-    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/kaiadmin.min.css') }}?v={{ @filemtime(public_path('Dashboard/assets/css/kaiadmin.min.css')) }}" />
-    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/custom.css') }}?v={{ @filemtime(public_path('Dashboard/assets/css/custom.css')) }}" />
+    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/bootstrap.min.css') }}?v={{ @filemtime(public_path('Dashboard/assets/css/bootstrap.min.css')) }}-20261224m3" />
+    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/plugins.min.css') }}?v={{ @filemtime(public_path('Dashboard/assets/css/plugins.min.css')) }}-20261224m3" />
+    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/kaiadmin.min.css') }}?v={{ @filemtime(public_path('Dashboard/assets/css/kaiadmin.min.css')) }}-20261224m3" />
+    <link rel="stylesheet" href="{{ asset('Dashboard/assets/css/custom.css') }}?v={{ @filemtime(public_path('Dashboard/assets/css/custom.css')) }}-20261224m3" />
     
     @stack('styles')
 <style>
@@ -380,18 +380,18 @@ body{background:#f5f7fb;margin:0;font-family:'Public Sans',system-ui,sans-serif}
     </div>
 
     <!-- Core JS Files -->
-    <script src="{{ asset('Dashboard/assets/js/core/jquery-3.7.1.min.js') }}"></script>
-    <script src="{{ asset('Dashboard/assets/js/core/popper.min.js') }}"></script>
-    <script src="{{ asset('Dashboard/assets/js/core/bootstrap.min.js') }}"></script>
+    <script src="{{ asset('Dashboard/assets/js/core/jquery-3.7.1.min.js') }}?v=20261224m3"></script>
+    <script src="{{ asset('Dashboard/assets/js/core/popper.min.js') }}?v=20261224m3"></script>
+    <script src="{{ asset('Dashboard/assets/js/core/bootstrap.min.js') }}?v=20261224m3"></script>
 
     <!-- jQuery Scrollbar -->
-    <script src="{{ asset('Dashboard/assets/js/plugin/jquery-scrollbar/jquery.scrollbar.min.js') }}"></script>
+    <script src="{{ asset('Dashboard/assets/js/plugin/jquery-scrollbar/jquery.scrollbar.min.js') }}?v=20261224m3"></script>
 
     <!-- Kaiadmin JS -->
-    <script src="{{ asset('Dashboard/assets/js/kaiadmin.min.js') }}"></script>
+    <script src="{{ asset('Dashboard/assets/js/kaiadmin.min.js') }}?v=20261224m3"></script>
 
     <!-- jQuery Datatables -->
-    <script src="{{ asset('Dashboard/assets/js/plugin/datatables/datatables.min.js') }}"></script>
+    <script src="{{ asset('Dashboard/assets/js/plugin/datatables/datatables.min.js') }}?v=20261224m3"></script>
 
     <script>
         $(document).ready(function() {
