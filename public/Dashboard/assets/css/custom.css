@@ -727,3 +727,25 @@ img, video, canvas, svg { max-width: 100%; }
     .avatar-sm, .avatar-sm img { width: 34px !important; height: 34px !important; }
     .card-body { padding: 0.75rem; }
 }
+/* Mobile audit round 2 (390px, 2026-12-24) */
+@media (max-width: 767.98px) {
+    /* Notch / home-bar safe areas */
+    .main-header { padding-top: env(safe-area-inset-top); }
+    .footer { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+    /* Comfortable tap targets */
+    .btn, .dropdown-item, .nav-link { min-height: 40px; }
+    .btn-sm { min-height: 36px; }
+    /* Profile dropdown never off-screen */
+    .dropdown-menu { max-width: calc(100vw - 16px); }
+    /* Active sessions table readable on phone */
+    #active-sessions .table { font-size: 0.8rem; }
+    #active-sessions .table td, #active-sessions .table th { padding: 0.5rem 0.4rem; overflow-wrap: anywhere; }
+    /* Vials / document form rows: labels don't crush inputs */
+    .form-label { overflow-wrap: anywhere; }
+    .input-group { flex-wrap: nowrap; }
+    .input-group .form-control { min-width: 0; }
+    /* Toasts / alerts fit */
+    .toast, .swal2-popup { max-width: calc(100vw - 24px) !important; }
+    /* Pagination wraps */
+    .pagination { flex-wrap: wrap; row-gap: 4px; }
+}

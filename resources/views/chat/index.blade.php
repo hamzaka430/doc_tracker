@@ -2968,6 +2968,19 @@ html, body {
   .pin-screen-container{padding:12px 8px;overflow-y:auto}
   .modal-body{padding:16px !important}
 }
+@media (max-width:767.98px){
+  /* Round 2: safe-area, tap targets, notes/settings fit */
+  .telegram-footer{padding-bottom:calc(8px + env(safe-area-inset-bottom)) !important}
+  .telegram-header .btn-telegram-header{min-width:40px;min-height:40px}
+  .telegram-header h4{font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #presenceStatusText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42vw}
+  .wn-note{overflow-wrap:anywhere}
+  .wn-note .btn-sm{min-width:36px;min-height:36px}
+  .emoji-picker-drawer{left:8px !important;right:8px;width:auto !important;max-width:none}
+  #chatSettingsModal .d-flex{flex-wrap:wrap;row-gap:6px}
+  .message-bubble{max-width:100%}
+  .attachment-chip{max-width:100%;overflow-wrap:anywhere}
+}
 </style>
 
 <!-- JAVASCRIPT LOGIC -->
