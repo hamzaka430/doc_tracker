@@ -2981,6 +2981,38 @@ html, body {
   .message-bubble{max-width:100%}
   .attachment-chip{max-width:100%;overflow-wrap:anywhere}
 }
+/* ===== Screenshot fixes 2026-12-24: mobile dark Work Notes ===== */
+@media (max-width:767.98px){
+  /* White dashboard topbar strip overlapped dark chat: hide it on this page,
+     chat/notes header is the only header; reclaim full height */
+  .main-header{display:none !important}
+  body,.main-panel,.main-panel>.container,.main-panel .page-inner{background:#121624 !important}
+  .main-panel>.container{margin-top:0 !important;height:100dvh !important;max-height:100dvh !important}
+  .telegram-header{border-radius:0 !important;padding-top:env(safe-area-inset-top) !important;height:calc(52px + env(safe-area-inset-top)) !important;min-height:calc(52px + env(safe-area-inset-top)) !important}
+  /* Header icon buttons smaller (were 36-40px, icons 18px) */
+  .telegram-header .btn-telegram-header{width:32px !important;height:32px !important;min-width:32px !important;min-height:32px !important;padding:0 !important;border-radius:9999px !important;font-size:.78rem !important}
+  .telegram-header .btn-telegram-header i{font-size:14px !important}
+  #notesPanel .btn-telegram-header{width:auto !important;min-width:32px !important;padding:0 10px !important}
+  .telegram-header .d-flex{gap:4px !important}
+  /* Settings modal: padding + title wrap */
+  #chatSettingsModal .modal-dialog{margin:10px !important;max-width:calc(100vw - 20px) !important}
+  #chatSettingsModal .modal-header{padding:12px 14px !important}
+  #chatSettingsModal .modal-body{padding:14px !important}
+  #chatSettingsModal .modal-footer{padding:10px 14px !important}
+  #chatSettingsModal .modal-title{font-size:.95rem !important;line-height:1.3}
+  /* Theme cards: name wraps cleanly in 2 lines, no squeeze */
+  #themePickerGrid .theme-card{padding:8px !important;gap:8px !important;min-height:52px;text-align:left;justify-content:flex-start}
+  #themePickerGrid .theme-swatch{width:20px;height:20px}
+  #themePickerGrid .theme-name{font-size:.78rem;line-height:1.25;overflow-wrap:break-word;word-break:normal;min-width:0}
+  /* Log Options: fixed-width icons, even spacing */
+  #chatSettingsModal .d-grid>.btn{display:flex;align-items:center;gap:10px;padding:10px 12px !important;min-height:44px;text-align:left}
+  #chatSettingsModal .d-grid>.btn>i{width:20px;flex:0 0 20px;text-align:center;margin:0 !important;font-size:15px}
+  /* Privacy toggles: always right-aligned, never wrap under label */
+  #chatSettingsModal .justify-content-between{flex-wrap:nowrap !important;gap:12px}
+  #chatSettingsModal .justify-content-between>div:first-child{flex:1 1 auto;min-width:0}
+  #chatSettingsModal .form-check.form-switch{margin-left:auto !important;flex:0 0 auto;padding-left:0 !important;display:flex;align-items:center}
+  #chatSettingsModal .form-switch .form-check-input{margin-left:0 !important;width:2.6em;height:1.35em;flex-shrink:0}
+}
 </style>
 
 <!-- JAVASCRIPT LOGIC -->
@@ -2993,8 +3025,9 @@ html, body {
             document.documentElement.style.setProperty('--vvh', h + 'px');
             var c = document.querySelector('.main-panel > .container');
             if (c && window.innerWidth < 992) {
-                c.style.height = 'calc(' + h + 'px - 56px)';
-                c.style.maxHeight = 'calc(' + h + 'px - 56px)';
+                var off = window.innerWidth < 768 ? 0 : 56;
+                c.style.height = 'calc(' + h + 'px - ' + off + 'px)';
+                c.style.maxHeight = 'calc(' + h + 'px - ' + off + 'px)';
             } else if (c) { c.style.height=''; c.style.maxHeight=''; }
         };
         window.visualViewport.addEventListener('resize', apply);
