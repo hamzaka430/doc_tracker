@@ -58,9 +58,9 @@ class ChatController extends Controller
     private function maybePruneOldMessages(): void
     {
         try {
-            if (Cache::store('file')->add('worknotes_auto_delete_prune', 1, 300)
-                && ChatSetting::autoDeleteEnabled()) {
-                ChatMessage::pruneOlderThan24Hours();
+            if (Cache::store('file')->add('worknotes_auto_delete_prune', 1, 60)) {
+                if (ChatSetting::autoDeleteEnabled()) ChatMessage::pruneOlderThan24Hours();
+                if (ChatSetting::autoDeleteSeenEnabled()) ChatMessage::pruneSeenOlderThan1Hour();
             }
         } catch (\Throwable) {
             // Cleanup must never break fetching messages.
@@ -82,7 +82,8 @@ class ChatController extends Controller
         $state = $isConfigured ? 'locked' : 'setup_pin';
 
         $autoDelete24h = ChatSetting::autoDeleteEnabled();
-        return view('chat.index', compact('state', 'isConfigured', 'isUnlocked', 'name1', 'name2', 'autoDelete24h'));
+        $autoDeleteSeen1h = ChatSetting::autoDeleteSeenEnabled();
+        return view('chat.index', compact('state', 'isConfigured', 'isUnlocked', 'name1', 'name2', 'autoDelete24h', 'autoDeleteSeen1h'));
     }
 
     /**
@@ -258,7 +259,7 @@ class ChatController extends Controller
             if ($hasUnread) {
                 ChatMessage::where('sender_name', '!=', $currentUser)
                     ->where('is_read', false)
-                    ->update(['is_read' => true]);
+                    ->update(['is_read' => true, 'read_at' => now()]);
             }
         }
 
@@ -542,6 +543,15 @@ class ChatController extends Controller
             if ($enabled) {
                 Cache::store('file')->forget('worknotes_auto_delete_prune');
                 ChatMessage::pruneOlderThan24Hours();
+            }
+        }
+
+        if ($request->has('auto_delete_seen_1h')) {
+            $enabled = filter_var($request->auto_delete_seen_1h, FILTER_VALIDATE_BOOLEAN);
+            ChatSetting::setAutoDeleteSeen($enabled);
+            if ($enabled) {
+                Cache::store('file')->forget('worknotes_auto_delete_prune');
+                ChatMessage::pruneSeenOlderThan1Hour();
             }
         }
 

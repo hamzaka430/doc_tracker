@@ -614,6 +614,16 @@
                             <input class="form-check-input" type="checkbox" id="toggleAutoDelete" {{ ($autoDelete24h ?? true) ? 'checked' : '' }} onchange="toggleAutoDeleteSetting(this.checked)">
                         </div>
                     </div>
+
+                    <div class="d-flex align-items-center justify-content-between p-2.5 rounded mt-2 bg-dark border border-secondary border-opacity-25">
+                        <div>
+                            <div class="fw-semibold text-white small">Auto-Delete Seen (1 Hour)</div>
+                            <div class="text-white-50" style="font-size: 0.72rem;">Each message and attachment is deleted 1 hour after it is seen</div>
+                        </div>
+                        <div class="form-check form-switch m-0">
+                            <input class="form-check-input" type="checkbox" id="toggleAutoDeleteSeen" {{ ($autoDeleteSeen1h ?? true) ? 'checked' : '' }} onchange="toggleAutoDeleteSeenSetting(this.checked)">
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Section 3: Participant Nicknames -->
@@ -3259,6 +3269,19 @@ html, body {
             body: JSON.stringify({ auto_delete_24h: enabled })
         }).then(() => { if (enabled) fetchMessages(true); })
           .catch(e => console.error('Auto-delete sync error:', e));
+    }
+
+    function toggleAutoDeleteSeenSetting(enabled) {
+        fetch('{{ route("chat.preferences") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({ auto_delete_seen_1h: enabled })
+        }).then(() => { if (enabled) fetchMessages(true); })
+          .catch(e => console.error('Auto-delete seen sync error:', e));
     }
 
     function syncThemeToServer(themeName) {

@@ -114,9 +114,9 @@ Route::get('/api/chat-db-keepalive', function () {
         \Illuminate\Support\Facades\DB::connection('mysql_chat')->select('SELECT 1 as ping');
         // Opportunistic 24h auto-delete (throttled, respects the Settings toggle).
         try {
-            if (\Illuminate\Support\Facades\Cache::store('file')->add('worknotes_auto_delete_prune', 1, 300)
-                && \App\Models\ChatSetting::autoDeleteEnabled()) {
-                \App\Models\ChatMessage::pruneOlderThan24Hours();
+            if (\Illuminate\Support\Facades\Cache::store('file')->add('worknotes_auto_delete_prune', 1, 60)) {
+                if (\App\Models\ChatSetting::autoDeleteEnabled()) \App\Models\ChatMessage::pruneOlderThan24Hours();
+                if (\App\Models\ChatSetting::autoDeleteSeenEnabled()) \App\Models\ChatMessage::pruneSeenOlderThan1Hour();
             }
         } catch (\Throwable) {}
         $duration = round((microtime(true) - $start) * 1000, 2);

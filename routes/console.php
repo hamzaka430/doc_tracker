@@ -21,12 +21,10 @@ Artisan::command('chat:ping', function () {
 
 
 Artisan::command('chat:prune-old', function () {
-    if (!\App\Models\ChatSetting::autoDeleteEnabled()) {
-        $this->info('Auto-delete is off; nothing pruned.');
-        return 0;
-    }
-    $count = \App\Models\ChatMessage::pruneOlderThan24Hours();
-    $this->info("Pruned {$count} message(s) older than 24 hours.");
+    $count = 0;
+    if (\App\Models\ChatSetting::autoDeleteEnabled()) $count += \App\Models\ChatMessage::pruneOlderThan24Hours();
+    if (\App\Models\ChatSetting::autoDeleteSeenEnabled()) $count += \App\Models\ChatMessage::pruneSeenOlderThan1Hour();
+    $this->info("Pruned {$count} message(s).");
     return 0;
 })->purpose('Delete Work Notes messages older than 24 hours');
 

@@ -66,6 +66,18 @@ class ChatSetting extends Model
         static::updateOrCreate(['key' => 'auto_delete_24h'], ['value' => $enabled ? '1' : '0']);
     }
 
+    /** Auto-delete seen messages 1 hour after read (default ON). */
+    public static function autoDeleteSeenEnabled(): bool
+    {
+        $setting = static::where('key', 'auto_delete_seen_1h')->first();
+        return !$setting || $setting->value !== '0';
+    }
+
+    public static function setAutoDeleteSeen(bool $enabled): void
+    {
+        static::updateOrCreate(['key' => 'auto_delete_seen_1h'], ['value' => $enabled ? '1' : '0']);
+    }
+
     /**
      * Get the two participant names (default: User 1 and User 2).
      */
