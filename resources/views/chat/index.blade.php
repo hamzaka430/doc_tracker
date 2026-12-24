@@ -144,7 +144,7 @@
                     <div class="text-white-50" style="font-size:.7rem;" id="notesCount">Saved notes</div>
                 </div>
                 <div class="d-flex align-items-center gap-1.5 flex-nowrap ms-auto">
-                    <button type="button" class="btn btn-telegram-header" onclick="flipToChat()" title="Open chat" aria-label="Open chat">
+                    <button type="button" class="btn btn-telegram-header btn-chat-dark-blue" onclick="flipToChat()" title="Open chat" aria-label="Open chat">
                         <i class="fas fa-comments"></i> <span class="ms-1">Chat</span>
                     </button>
                     <button type="button" class="btn btn-telegram-header" onclick="newNote()" title="New note" aria-label="New note">
@@ -979,6 +979,16 @@ html, body {
     border-color: #1572e8 !important;
     color: #ffffff !important;
     transform: translateY(-1px);
+}
+.btn-chat-dark-blue {
+    background: #0a2a5e !important;
+    border-color: #0a2a5e !important;
+    color: #ffffff !important;
+}
+.btn-chat-dark-blue:hover, .btn-chat-dark-blue:focus {
+    background: #123a7d !important;
+    border-color: #123a7d !important;
+    color: #ffffff !important;
 }
 
 /* ========================================================= */
