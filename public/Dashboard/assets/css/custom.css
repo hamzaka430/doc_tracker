@@ -836,3 +836,30 @@ img, video, canvas, svg { max-width: 100%; }
   .card-body{padding:14px !important}
   .btn{padding:10px 12px}
 }
+
+/* Design rules pass 2026-12-24: one accent (#1572e8), no repeat labels,
+   group spacing, mono for numbers, contrast, loading/motion states */
+/* Work Notes: remove white strip + repeated page title above dark chat */
+body:has(.chat-page-wrapper) .page-inner{background:#0d1220;padding-top:12px}
+body:has(.chat-page-wrapper) .page-header{display:none}
+body:has(.chat-page-wrapper){background:#0d1220}
+/* Vials: placeholder not cut, mono numerals */
+.vials-row .form-control{font-variant-numeric:tabular-nums}
+.vials-row input[name$="_qty[]"],.vials-row input[name="batch_size[]"],
+.vials-row input[name="rejection[]"],.vials-row input[name="error[]"],
+.vials-row input[name="batch_no[]"]{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.vials-row .form-control::placeholder{font-size:.8125rem;color:#64748b;opacity:1}
+@media (min-width:992px){
+  .vials-row>.row{display:grid;grid-template-columns:3fr 1.5fr 1.5fr 1.1fr 1.1fr 1fr 1fr;gap:12px}
+  .vials-row>.row>*{width:auto;max-width:none;padding:0}
+}
+/* Numbers/badges mono, no random italics */
+.topbar-stat-pill,.badge{font-variant-numeric:tabular-nums}
+em,i.fas,i.far,i.fab{font-style:normal}
+/* Loading state: buttons disabled while submitting */
+.btn[disabled],.btn.disabled{opacity:.65;pointer-events:none}
+/* Useful motion only */
+@media (prefers-reduced-motion:no-preference){
+  .btn{transition:background-color .15s ease,transform .15s ease}
+  .btn:active{transform:translateY(1px)}
+}

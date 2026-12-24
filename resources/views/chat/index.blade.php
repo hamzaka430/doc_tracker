@@ -652,7 +652,7 @@
             </div>
             <div class="modal-footer py-2 px-4" style="border-top: 1px solid #2a2e39;">
                 <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary btn-sm rounded-pill fw-bold px-4" onclick="saveParticipantNames()"><i class="fas fa-save me-1"></i> Save Names</button>
+                <button type="button" class="btn btn-primary btn-sm rounded-pill fw-bold px-4" onclick="saveParticipantNames()"><i class="fas fa-save me-1"></i> Save Settings</button>
             </div>
         </div>
     </div>
@@ -986,17 +986,21 @@ html, body {
     transform: translateY(-1px);
 }
 .btn-chat-dark-blue {
-    background: transparent !important;
-    border-color: #0a2a5e !important;
-    color: #0a2a5e !important;
+    background: #1572e8 !important;
+    border-color: #1572e8 !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    padding: 8px 16px !important;
 }
 .btn-chat-dark-blue i, .btn-chat-dark-blue span {
-    color: #0a2a5e !important;
+    color: #ffffff !important;
 }
 .btn-chat-dark-blue:hover, .btn-chat-dark-blue:focus {
-    background: transparent !important;
-    border-color: #0a2a5e !important;
-    color: #0a2a5e !important;
+    background: #1572e8 !important;
+    border-color: #1572e8 !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    padding: 8px 16px !important;
 }
 
 /* ========================================================= */
