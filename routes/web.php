@@ -23,6 +23,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::post('/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar.update');
     Route::delete('/profile/avatar', [ProfileController::class, 'destroyAvatar'])->name('profile.avatar.destroy');
+    Route::post('/profile/sessions/logout-others', [ProfileController::class, 'destroyOtherSessions'])->name('profile.sessions.destroy-others');
     
     // Product routes
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');

@@ -48,6 +48,16 @@
             </div>
 
             <div class="card mb-4">
+                <div class="card-header border-bottom">
+                    <h4 class="card-title mb-0">Active Sessions</h4>
+                    <p class="text-muted mb-0 small">Har system jahan aap ka account is waqt login hai.</p>
+                </div>
+                <div class="card-body p-3 p-md-4">
+                    @include('profile.partials.active-sessions')
+                </div>
+            </div>
+
+            <div class="card mb-4">
                 <div class="card-header border-bottom text-white">
                     <h4 class="card-title mb-0 text-danger">Delete Account</h4>
                     <p class="text-muted mb-0 small">Once your account is deleted, all of its resources and data will be permanently deleted.</p>

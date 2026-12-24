@@ -6,7 +6,9 @@ use App\Http\Requests\ProfileUpdateRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 use Illuminate\Support\Facades\Storage;
@@ -20,7 +22,50 @@ class ProfileController extends Controller
     {
         return view('profile.edit', [
             'user' => $request->user(),
+            'activeSessions' => $this->activeSessions($request),
+            'currentSessionId' => $request->session()->getId(),
         ]);
+    }
+
+    /**
+     * The user's active database sessions (empty unless the database
+     * session driver is in use).
+     */
+    protected function activeSessions(Request $request)
+    {
+        if (config('session.driver') !== 'database' || ! Schema::hasTable('sessions')) {
+            return collect();
+        }
+
+        $cutoff = now()->subMinutes((int) config('session.lifetime', 120))->timestamp;
+
+        return DB::table('sessions')
+            ->where('user_id', $request->user()->id)
+            ->where('last_activity', '>=', $cutoff)
+            ->orderByDesc('last_activity')
+            ->get(['id', 'ip_address', 'user_agent', 'last_activity']);
+    }
+
+    /**
+     * Log out every other session of the account.
+     */
+    public function destroyOtherSessions(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'password' => ['required', 'current_password'],
+        ]);
+
+        if (config('session.driver') === 'database' && Schema::hasTable('sessions')) {
+            DB::table('sessions')
+                ->where('user_id', $request->user()->id)
+                ->where('id', '!=', $request->session()->getId())
+                ->delete();
+        }
+
+        // Also invalidate remember-me cookies issued to other browsers.
+        Auth::logoutOtherDevices($request->input('password'));
+
+        return Redirect::route('profile.edit')->with('status', 'other-sessions-logged-out');
     }
 
     /**
