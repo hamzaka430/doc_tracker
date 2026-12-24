@@ -269,7 +269,7 @@ body{background:#f5f7fb;margin:0;font-family:'Public Sans',system-ui,sans-serif}
 
                         <ul class="navbar-nav topbar-nav ms-auto align-items-center">
                             <li class="nav-item me-2">
-                                <a href="{{ route('profile.edit') }}#active-sessions" class="topbar-stat-pill bg-primary text-white shadow-sm" title="{{ $activeSessionsCount }} Active Sessions — kitne systems par login hain">
+                                <a href="{{ route('profile.edit') }}#active-sessions" class="topbar-stat-pill bg-primary text-white shadow-sm" title="{{ $activeSessionsCount }} Active Sessions — systems currently logged in">
                                     <i class="fas fa-desktop me-1"></i>
                                     <span>{{ $activeSessionsCount }}</span>
                                     <span class="d-none d-md-inline ms-1">Devices</span>

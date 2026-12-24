@@ -3188,7 +3188,7 @@ html, body {
             localStorage.setItem('chat_browser_notif', browserNotifEnabled ? 'true' : 'false');
             applyBrowserNotifUi();
             if (browserNotifEnabled) {
-                try { new Notification('Work Notes', { body: 'Notifications on hain.' }); } catch(e) {}
+                try { new Notification('Work Notes', { body: 'Notifications are on.' }); } catch(e) {}
             }
         }).catch(() => applyBrowserNotifUi());
     }
@@ -4449,7 +4449,7 @@ html, body {
             schedulePoll(pollBackoffMs);
             console.error('Polling error:', err);
             const lc=document.getElementById('loadingChat');
-            if(lc && !document.querySelector('#messagesStream .message-row')){ lc.classList.remove('d-none'); lc.innerHTML='<p class="small text-center py-3">Messages load nahi ho sakay. <button type="button" class="btn btn-sm btn-primary ms-1" onclick="location.reload()">Retry</button></p>'; }
+            if(lc && !document.querySelector('#messagesStream .message-row')){ lc.classList.remove('d-none'); lc.innerHTML='<p class="small text-center py-3">Messages could not be loaded. <button type="button" class="btn btn-sm btn-primary ms-1" onclick="location.reload()">Retry</button></p>'; }
             if (pendingInitialFetch) { pendingInitialFetch = false; setTimeout(() => fetchMessages(true), 1000); }
         });
     }
@@ -4881,7 +4881,7 @@ html, body {
     // ===================================================
     let isSending = false;
 
-    function onAttachmentSelected(el){ if(el.files.length){ const f=el.files[0]; if(f.size>8*1024*1024){alert('File max 8 MB ho sakti hai.'); el.value=''; return;} const chip=document.getElementById('attachmentChip'); if(chip){chip.classList.remove('d-none'); document.getElementById('attachmentChipName').textContent=f.name;} const inp=document.getElementById('messageInput'); if(inp){handleMessageInput(inp); inp.focus();} } }
+    function onAttachmentSelected(el){ if(el.files.length){ const f=el.files[0]; if(f.size>8*1024*1024){alert('File must be 8 MB or smaller.'); el.value=''; return;} const chip=document.getElementById('attachmentChip'); if(chip){chip.classList.remove('d-none'); document.getElementById('attachmentChipName').textContent=f.name;} const inp=document.getElementById('messageInput'); if(inp){handleMessageInput(inp); inp.focus();} } }
     function clearAttachment(){ const el=document.getElementById('attachmentInput'); if(el) el.value=''; const chip=document.getElementById('attachmentChip'); if(chip) chip.classList.add('d-none'); const inp=document.getElementById('messageInput'); if(inp) handleMessageInput(inp); }
     let searchMatches=[], searchIdx=-1;
     function jumpSearch(dir){ if(!searchMatches.length) return; searchIdx=(searchIdx+dir+searchMatches.length)%searchMatches.length; searchMatches[searchIdx].scrollIntoView({behavior:'smooth',block:'center'}); const badge=document.getElementById('searchResultsBadge'); if(badge) badge.textContent=(searchIdx+1)+' / '+searchMatches.length; }
@@ -4892,7 +4892,7 @@ html, body {
         const text = input.value.trim();
         const fileInput = document.getElementById('attachmentInput');
         const attachFile = (!editingMessageId && fileInput && fileInput.files.length) ? fileInput.files[0] : null;
-        if (attachFile && attachFile.size > 8*1024*1024) { alert('File max 8 MB ho sakti hai.'); return; }
+        if (attachFile && attachFile.size > 8*1024*1024) { alert('File must be 8 MB or smaller.'); return; }
 
         if (!text && !attachFile) {
             input.focus();
@@ -4975,7 +4975,7 @@ html, body {
             }
         })
         .catch(err => {
-            console.error('Send message error:', err); alert(err.message||'Message send nahi ho saka.');
+            console.error('Send message error:', err); alert(err.message||'Message could not be sent.');
             input.value = text;
             autoResizeTextarea(input);
             handleMessageInput(input);

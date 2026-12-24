@@ -1,10 +1,10 @@
-{{-- Active sessions: har system jahan account login hai --}}
+{{-- Active sessions: every system where the account is logged in --}}
 @if(session('status') === 'other-sessions-logged-out')
-    <div class="alert alert-success">Baqi saaray sessions logout kar diye gaye hain.</div>
+    <div class="alert alert-success">All other sessions have been logged out.</div>
 @endif
 
 @if($activeSessions->isEmpty())
-    <p class="text-muted mb-0">Koi active session nahi mila.</p>
+    <p class="text-muted mb-0">No active sessions found.</p>
 @else
     <div class="table-responsive">
         <table class="table table-sm align-middle mb-3">
@@ -48,10 +48,10 @@
 
     @if($activeSessions->count() > 1)
         <form method="POST" action="{{ route('profile.sessions.destroy-others') }}"
-              onsubmit="return confirm('Baqi saaray systems se logout kar dein?')">
+              onsubmit="return confirm('Log out from all other systems?')">
             @csrf
             <div class="mb-2">
-                <label for="sessions_password" class="form-label small">Confirm karne ke liye apna password likhein</label>
+                <label for="sessions_password" class="form-label small">Enter your password to confirm</label>
                 <input type="password" id="sessions_password" name="password" class="form-control" required autocomplete="current-password">
                 @error('password')
                     <div class="text-danger small mt-1">{{ $message }}</div>

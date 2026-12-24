@@ -28,7 +28,7 @@
                     <h4 class="card-title">Deleted Documents</h4>
                     @if(($trashCount ?? 0) > 0)
                         <form action="{{ route('products.trash.clear') }}" method="POST" class="ms-auto"
-                              onsubmit="return confirm('Recycle Bin clear kar dein? {{ $trashCount }} document(s) hamesha ke liye delete ho jayenge aur wapas nahi aayenge.');">
+                              onsubmit="return confirm('Clear the Recycle Bin? {{ $trashCount }} document(s) will be permanently deleted and cannot be restored.');">
                             @csrf
                             <button type="submit" class="btn btn-danger btn-sm">
                                 <i class="fa fa-trash me-1"></i>Clear Recycle Bin ({{ $trashCount }})
