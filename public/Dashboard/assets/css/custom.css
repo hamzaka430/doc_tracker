@@ -689,3 +689,41 @@
         -moz-osx-font-smoothing: grayscale;
     }
 }
+/* ===== Mobile hardening (360-430px audit, 2026-12-24) ===== */
+html, body { overflow-x: hidden; max-width: 100%; }
+img, video, canvas, svg { max-width: 100%; }
+.main-panel, .page-inner, .card, .card-body { min-width: 0; }
+@media (max-width: 767.98px) {
+    /* Topbar: pills + devices + avatar must fit 360px */
+    .main-header .navbar-header .container-fluid { flex-wrap: nowrap; padding-left: 8px; padding-right: 8px; gap: 4px; }
+    .topbar-stat-pill { padding: 5px 8px; font-size: 0.72rem; white-space: nowrap; }
+    .profile-username { display: none !important; }
+    .topbar-nav { flex-direction: row !important; }
+    .topbar-user .dropdown-menu { max-width: calc(100vw - 16px); }
+    .user-box .u-text p { word-break: break-all; }
+    /* Sidebar drawer never wider than screen */
+    .sidebar { width: min(270px, 85vw) !important; left: calc(-1 * min(270px, 85vw)) !important; }
+    .nav_open .sidebar, .sidebar.active { left: 0 !important; }
+    /* Headers / action rows wrap instead of overflowing */
+    .card-header .d-flex, .page-header .d-flex { flex-wrap: wrap; row-gap: 8px; }
+    .btn-group { flex-wrap: wrap; }
+    .modal-dialog { margin: 8px; max-width: calc(100vw - 16px); }
+    .modal-footer { flex-wrap: wrap; gap: 8px; }
+    .modal-footer .btn { flex: 1 1 auto; }
+    /* DataTables controls stack */
+    .dataTables_wrapper .row { row-gap: 8px; }
+    .dataTables_filter input { max-width: 100%; }
+    .dataTables_paginate { overflow-x: auto; white-space: nowrap; }
+    /* Forms: full-width actions, no iOS zoom */
+    input, select, textarea { font-size: 16px !important; }
+    .form-control, .form-select { max-width: 100%; }
+    /* Long words / emails / batch numbers wrap in cards */
+    .mobile-doc-card, .product-card, .card-body { overflow-wrap: anywhere; }
+    .alert { overflow-wrap: anywhere; }
+    h1, h2, h3, h4 { overflow-wrap: break-word; }
+}
+@media (max-width: 400px) {
+    .topbar-stat-pill i { margin-right: 2px !important; }
+    .avatar-sm, .avatar-sm img { width: 34px !important; height: 34px !important; }
+    .card-body { padding: 0.75rem; }
+}

@@ -474,7 +474,7 @@
                             name="message"
                             class="form-control message-textarea" 
                             rows="1" 
-                            placeholder="Write a message... (Enter to send, Shift+Enter for new line)"
+                            placeholder="Write a message..."
                             aria-label="Write a message"
                             onkeydown="handleInputKey(event)"
                             oninput="handleMessageInput(this)"
@@ -2942,10 +2942,52 @@ html, body {
 #chatMainCard .message-textarea{font-size:var(--wn-font-size) !important}
 .font-size-btn.active{background:#2563eb !important;color:#fff !important;border-color:#2563eb !important}
 .quick-reaction-more{font-size:1rem;font-weight:700;color:inherit;background:rgba(127,127,127,.25);border-radius:50%;width:32px;height:32px}
+/* ===== Mobile hardening: chat + notes (360-430px, keyboard) ===== */
+.message-bubble img,.message-bubble video{max-width:100% !important;height:auto;border-radius:10px}
+.message-bubble audio{max-width:100%}
+.message-text{overflow-wrap:anywhere;word-break:break-word}
+#chatSearchBar input{min-width:0}
+.telegram-persona-capsule{max-width:100%}
+.persona-tab span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:767.98px){
+  /* Notes header Chat/New buttons keep their labels (not forced 36px circles) */
+  #notesPanel .btn-telegram-header{width:auto !important;min-width:40px !important;padding:0 12px !important;border-radius:9999px !important}
+  /* Composer: 3 round buttons + textarea fit 360px */
+  .chat-input-inner{gap:6px}
+  .btn-emoji-trigger,.btn-send-main{width:40px !important;height:40px !important;min-width:40px !important;flex-shrink:0}
+  #chatMainCard .message-textarea{font-size:16px !important;padding:9px 12px !important}
+  .telegram-footer{padding-left:8px !important;padding-right:8px !important}
+  .persona-tab{max-width:38vw !important}
+  .message-row.sender-1-row .message-wrapper,.message-row.sender-2-row .message-wrapper{max-width:88% !important}
+  .quick-reaction-bar,.quick-reactions-bar{max-width:calc(100vw - 24px);overflow-x:auto}
+  .chat-search-bar .d-flex{padding-left:10px !important;padding-right:10px !important;gap:6px !important}
+  #searchResultsBadge{flex-shrink:0}
+  .wn-notes-body{padding:10px !important;-webkit-overflow-scrolling:touch}
+  #notesSearch,#noteTitle,#noteBody{font-size:16px !important}
+  #noteEditor .d-flex .btn{flex:1}
+  .pin-screen-container{padding:12px 8px;overflow-y:auto}
+  .modal-body{padding:16px !important}
+}
 </style>
 
 <!-- JAVASCRIPT LOGIC -->
 <script>
+    /* Mobile keyboard: shrink app to visual viewport so composer stays visible (iOS/Android) */
+    (function(){
+        if (!window.visualViewport) return;
+        var apply = function(){
+            var h = window.visualViewport.height;
+            document.documentElement.style.setProperty('--vvh', h + 'px');
+            var c = document.querySelector('.main-panel > .container');
+            if (c && window.innerWidth < 992) {
+                c.style.height = 'calc(' + h + 'px - 56px)';
+                c.style.maxHeight = 'calc(' + h + 'px - 56px)';
+            } else if (c) { c.style.height=''; c.style.maxHeight=''; }
+        };
+        window.visualViewport.addEventListener('resize', apply);
+        window.visualViewport.addEventListener('scroll', apply);
+        apply();
+    })();
     /* =================================================== */
     /* PIN KEYPAD & VERIFICATION SCRIPT                    */
     /* =================================================== */
