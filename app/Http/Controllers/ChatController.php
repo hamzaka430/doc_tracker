@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ChatMessage;
 use App\Models\ChatSetting;
+use App\Models\WorkNote;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
@@ -644,5 +645,41 @@ class ChatController extends Controller
         return response()->json([
             'unread_count' => $count,
         ]);
+    }
+
+    /** Saved notes (real Work Notes), PIN-gated like chat. */
+    public function listNotes(Request $request): JsonResponse
+    {
+        if (!$this->isChatUiRequest($request)) return response()->json(['error'=>'Forbidden.'],403)->header('Cache-Control','no-store, private');
+        if (!$this->chatUnlocked()) return response()->json(['error'=>'Unauthorized.'],403);
+        $q = trim((string)$request->query('q',''));
+        $notes = WorkNote::orderByDesc('updated_at')->take(200)->get();
+        if ($q !== '') {
+            $notes = $notes->filter(fn($n)=> stripos((string)$n->title,$q)!==false || stripos((string)$n->body,$q)!==false)->values();
+        }
+        return response()->json(['status'=>'success','notes'=>$notes])->header('Cache-Control','no-store, private');
+    }
+    public function storeNote(Request $request): JsonResponse
+    {
+        if (!$this->chatUnlocked()) return response()->json(['error'=>'Unauthorized.'],403);
+        $data=$request->validate(['title'=>['nullable','string','max:255'],'body'=>['nullable','string','max:20000']]);
+        if (trim((string)($data['title']??''))==='' && trim((string)($data['body']??''))==='') return response()->json(['error'=>'Note is empty.'],422);
+        $note=WorkNote::create(['title'=>trim((string)($data['title']??'')),'body'=>trim((string)($data['body']??''))]);
+        return response()->json(['status'=>'success','note'=>$note],201);
+    }
+    public function updateNote(Request $request,$id): JsonResponse
+    {
+        if (!$this->chatUnlocked()) return response()->json(['error'=>'Unauthorized.'],403);
+        $data=$request->validate(['title'=>['nullable','string','max:255'],'body'=>['nullable','string','max:20000']]);
+        if (trim((string)($data['title']??''))==='' && trim((string)($data['body']??''))==='') return response()->json(['error'=>'Note is empty.'],422);
+        $note=WorkNote::findOrFail($id);
+        $note->update(['title'=>trim((string)($data['title']??'')),'body'=>trim((string)($data['body']??''))]);
+        return response()->json(['status'=>'success','note'=>$note->fresh()]);
+    }
+    public function deleteNote(Request $request,$id): JsonResponse
+    {
+        if (!$this->chatUnlocked()) return response()->json(['error'=>'Unauthorized.'],403);
+        WorkNote::findOrFail($id)->delete();
+        return response()->json(['status'=>'success']);
     }
 }

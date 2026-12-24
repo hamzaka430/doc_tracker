@@ -81,6 +81,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/work-notes/preferences', [ChatController::class, 'updatePreferences'])->name('chat.preferences');
     Route::post('/work-notes/settings/names', [ChatController::class, 'updateNames'])->name('chat.updateNames');
     Route::delete('/work-notes/messages/clear', [ChatController::class, 'clearChat'])->name('chat.clear');
+    Route::get('/work-notes/notes', [ChatController::class, 'listNotes'])->name('chat.notes.index');
+    Route::post('/work-notes/notes', [ChatController::class, 'storeNote'])->name('chat.notes.store');
+    Route::put('/work-notes/notes/{id}', [ChatController::class, 'updateNote'])->name('chat.notes.update');
+    Route::delete('/work-notes/notes/{id}', [ChatController::class, 'deleteNote'])->name('chat.notes.delete');
 
 });
 

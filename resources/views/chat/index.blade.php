@@ -135,7 +135,47 @@
 <!-- WORK NOTES      -->
 <!-- ========================================== -->
 <div id="chatPageWrapper" class="chat-page-wrapper {{ $isUnlocked ? '' : 'd-none' }}" style="{{ $isUnlocked ? '' : 'display: none !important;' }}">
-    <div class="card shadow-sm border chat-main-card" id="chatMainCard">
+    <!-- SAVED NOTES (main page after PIN) -->
+    <div class="card shadow-sm border wn-notes-card" id="notesPanel">
+        <div class="card-header telegram-header text-white py-0 px-2 px-sm-3 flex-shrink-0 mt-0">
+            <div class="d-flex align-items-center justify-content-between flex-nowrap gap-2 w-100" style="height:56px;">
+                <div class="min-w-0">
+                    <h4 class="card-title text-white mb-0 fs-6 fw-bold">Work Notes</h4>
+                    <div class="text-white-50" style="font-size:.7rem;" id="notesCount">Saved notes</div>
+                </div>
+                <div class="d-flex align-items-center gap-1.5 flex-nowrap ms-auto">
+                    <button type="button" class="btn btn-telegram-header" onclick="flipToChat()" title="Open chat" aria-label="Open chat">
+                        <i class="fas fa-comments"></i> <span class="ms-1">Chat</span>
+                    </button>
+                    <button type="button" class="btn btn-telegram-header" onclick="newNote()" title="New note" aria-label="New note">
+                        <i class="fas fa-plus"></i> <span class="d-none d-lg-inline ms-1">New Note</span>
+                    </button>
+                    <form method="POST" action="{{ route('chat.lock') }}" class="d-inline m-0">@csrf
+                        <button type="submit" class="btn btn-telegram-header text-danger" title="Lock Session" aria-label="Lock session"><i class="fas fa-lock"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="p-2 p-sm-3 wn-notes-body">
+            <input type="text" id="notesSearch" class="form-control mb-2" placeholder="Search notes..." autocomplete="off" oninput="loadNotes(this.value)">
+            <div id="noteEditor" class="d-none mb-3">
+                <input type="text" id="noteTitle" class="form-control mb-2" placeholder="Title" maxlength="255">
+                <textarea id="noteBody" class="form-control mb-2" rows="6" placeholder="Write your note..."></textarea>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="saveNote()">Save Note</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="cancelNote()">Cancel</button>
+                </div>
+            </div>
+            <div id="notesList"></div>
+            <div id="notesEmpty" class="text-center py-5 d-none">
+                <i class="fas fa-sticky-note fa-2x mb-2"></i>
+                <div class="fw-bold">No notes yet</div>
+                <div class="small opacity-75">Tap New Note to save your first note.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border chat-main-card d-none" id="chatMainCard">
         
         <!-- CARD HEADER (TELEGRAM THEME) -->
         <div class="card-header telegram-header text-white py-0 px-2 px-sm-3 flex-shrink-0 mt-0">
@@ -163,6 +203,7 @@
                 <!-- Mobile Header Actions (< 640px, visible on mobile, hidden on sm:) -->
                 <div class="d-flex d-sm-none align-items-center gap-1.5 flex-nowrap ms-auto flex-shrink-0">
                     <!-- Search Conversation Toggle Button -->
+                    <button type="button" class="btn btn-telegram-header h-9 w-9 rounded-full d-inline-flex align-items-center justify-content-center p-0" onclick="flipToNotes()" title="Saved notes" aria-label="Saved notes" style="width:36px;height:36px;border-radius:9999px;"><i class="fas fa-sticky-note" style="font-size:18px;"></i></button>
                     <button type="button" class="btn btn-telegram-header h-9 w-9 rounded-full d-inline-flex align-items-center justify-content-center p-0" onclick="toggleSearch()" title="Search conversation" aria-label="Search conversation" style="width: 36px; height: 36px; border-radius: 9999px;">
                         <i class="fas fa-search" style="font-size: 18px;"></i>
                     </button>
@@ -228,6 +269,7 @@
                 <!-- Desktop Toolbar Buttons (Visible on sm: and above, hidden on mobile) -->
                 <div class="d-none d-sm-flex align-items-center gap-1.5 flex-nowrap ms-auto flex-shrink-0">
                     <!-- Search Conversation Toggle Button (Visible on Mobile & Desktop) -->
+                    <button type="button" class="btn btn-telegram-header" onclick="flipToNotes()" title="Saved notes" aria-label="Saved notes"><i class="fas fa-sticky-note"></i> <span class="d-none d-lg-inline ms-1">Notes</span></button>
                     <button type="button" class="btn btn-telegram-header" id="btnToggleSearch" onclick="toggleSearch()" title="Search conversation" aria-label="Search conversation">
                         <i class="fas fa-search" id="searchHeaderIcon"></i>
                     </button>
@@ -606,6 +648,15 @@
 
 <!-- STYLES -->
 <style>
+#chatMainCard.d-none,#notesPanel.d-none{display:none !important}
+.wn-notes-card{height:100%;flex:1 1 0;min-height:0;display:flex;flex-direction:column;background:#121624;color:#f8fafc;border-radius:12px;overflow:hidden}
+.wn-notes-card .form-control{background:#1a2035;color:#f8fafc;border-color:#2a3454}
+.wn-notes-card .form-control::placeholder{color:#94a3b8}
+.wn-notes-body{overflow-y:auto;flex:1}
+.wn-note{border:1px solid rgba(128,128,128,.35);border-radius:12px;padding:12px;margin-bottom:10px}
+.wn-note-title{font-weight:700;word-break:break-word}
+.wn-note-body{white-space:pre-wrap;word-break:break-word;opacity:.9}
+.wn-note-meta{font-size:.72rem;opacity:.65}
 /* ========================================================= */
 /* HIDE BREADCRUMB & FOOTER (MATCHING REFERENCE ON ALL DEVICES) */
 /* ========================================================= */
@@ -2985,6 +3036,7 @@ html, body {
             chatWrapper.style.display = '';
         }
         startChatEngine();
+        loadNotes('');
     }
 
     function showPinAlert(msg) {
@@ -4989,5 +5041,40 @@ html, body {
             }
         });
     }
+
+    /* ===== Saved notes + flip ===== */
+    let editingNoteId = null, notesSearchTimer = null;
+    function flipToChat(){ document.getElementById('notesPanel').classList.add('d-none'); const c=document.getElementById('chatMainCard'); c.classList.remove('d-none'); const inp=document.getElementById('messageInput'); if(inp) inp.focus(); const cont=document.getElementById('chatContainer'); if(cont) cont.scrollTop=cont.scrollHeight; }
+    function flipToNotes(){ document.getElementById('chatMainCard').classList.add('d-none'); document.getElementById('notesPanel').classList.remove('d-none'); loadNotes(document.getElementById('notesSearch').value); }
+    function escHtml(s){ const d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+    function loadNotes(q){
+        clearTimeout(notesSearchTimer);
+        notesSearchTimer=setTimeout(()=>{
+            fetch('{{ route('chat.notes.index') }}?q='+encodeURIComponent(q||''),{headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/json'}})
+            .then(r=>r.json()).then(data=>{
+                const list=document.getElementById('notesList'); const notes=data.notes||[];
+                document.getElementById('notesCount').textContent=notes.length+' saved note'+(notes.length===1?'':'s');
+                document.getElementById('notesEmpty').classList.toggle('d-none',notes.length>0);
+                list.innerHTML=notes.map(n=>`<div class="wn-note"><div class="d-flex justify-content-between gap-2"><div class="wn-note-title">${escHtml(n.title)||'Untitled'}</div><div class="flex-shrink-0"><button type="button" class="btn btn-sm btn-outline-primary" onclick="editNote(${n.id})" title="Edit"><i class="fas fa-pen"></i></button> <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteNote(${n.id})" title="Delete"><i class="fas fa-trash"></i></button></div></div><div class="wn-note-body mt-1">${escHtml(n.body)}</div><div class="wn-note-meta mt-2">${escHtml(n.updated_label)}</div></div>`).join('');
+                window._wnNotes=notes;
+            }).catch(()=>{});
+        },250);
+    }
+    function newNote(){ editingNoteId=null; document.getElementById('noteTitle').value=''; document.getElementById('noteBody').value=''; document.getElementById('noteEditor').classList.remove('d-none'); document.getElementById('noteTitle').focus(); }
+    function editNote(id){ const n=(window._wnNotes||[]).find(x=>x.id===id); if(!n)return; editingNoteId=id; document.getElementById('noteTitle').value=n.title||''; document.getElementById('noteBody').value=n.body||''; document.getElementById('noteEditor').classList.remove('d-none'); document.getElementById('noteTitle').focus(); }
+    function cancelNote(){ editingNoteId=null; document.getElementById('noteEditor').classList.add('d-none'); }
+    function saveNote(){
+        const title=document.getElementById('noteTitle').value.trim(), body=document.getElementById('noteBody').value.trim();
+        if(!title&&!body){ alert('Note is empty.'); return; }
+        const url=editingNoteId? '{{ url('/work-notes/notes') }}/'+editingNoteId : '{{ route('chat.notes.store') }}';
+        fetch(url,{method:editingNoteId?'PUT':'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}','X-Requested-With':'XMLHttpRequest','Accept':'application/json'},body:JSON.stringify({title,body})})
+        .then(r=>r.json().then(d=>({ok:r.ok,d}))).then(({ok,d})=>{ if(!ok){alert(d.error||'Could not save note.');return;} cancelNote(); loadNotes(document.getElementById('notesSearch').value); })
+        .catch(()=>alert('Could not save note.'));
+    }
+    function deleteNote(id){ if(!confirm('Delete this note permanently?'))return;
+        fetch('{{ url('/work-notes/notes') }}/'+id,{method:'DELETE',headers:{'X-CSRF-TOKEN':'{{ csrf_token() }}','X-Requested-With':'XMLHttpRequest','Accept':'application/json'}})
+        .then(()=>loadNotes(document.getElementById('notesSearch').value)).catch(()=>{});
+    }
+
 </script>
 @endsection
